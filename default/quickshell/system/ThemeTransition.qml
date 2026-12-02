@@ -134,7 +134,7 @@ Scope {
                         layer.effect: MultiEffect {
                             maskEnabled: true
                             maskInverted: true
-                            maskSource: hole
+                            maskSource: holeTexture
                             maskThresholdMin: 0.5
                             maskSpreadAtMin: 0.2
                         }
@@ -148,11 +148,22 @@ Scope {
                         }
                     }
 
+                    // The circle as a texture for the mask. An item with
+                    // visible: false and layer.enabled drew nothing into its
+                    // layer here, so the mask was empty and the frozen frame
+                    // stayed whole until it vanished. hideSource keeps the
+                    // circle itself off screen while it is still drawn.
+                    ShaderEffectSource {
+                        id: holeTexture
+                        anchors.fill: parent
+                        sourceItem: hole
+                        hideSource: true
+                        visible: false
+                    }
+
                     Item {
                         id: hole
                         anchors.fill: parent
-                        visible: false
-                        layer.enabled: true
 
                         Rectangle {
                             readonly property real r: win.reach * root.reveal

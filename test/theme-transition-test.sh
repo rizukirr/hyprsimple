@@ -121,6 +121,11 @@ check "the overlay is loaded only during a switch" \
   "$(grep -c 'active: root.phase !== "idle"' "$TRANSITION_QML")" "1"
 check "and passes every click through" "$(grep -c 'mask: Region {}' "$TRANSITION_QML")" "1"
 check "and takes no keyboard focus" "$(grep -c 'keyboardFocus: WlrKeyboardFocus.None' "$TRANSITION_QML")" "1"
+# The mask reads the circle through a ShaderEffectSource. A hidden item with a
+# layer, the usual idiom, gave an empty mask on a real desktop: the old screen
+# stayed whole for the whole reveal and then vanished in one frame.
+check "the mask is the circle drawn through a ShaderEffectSource" \
+  "$(grep -c 'maskSource: holeTexture' "$TRANSITION_QML")$(grep -c 'hideSource: true' "$TRANSITION_QML")" "11"
 check "the reveal takes 840 ms" "$(grep -c 'duration: 840' "$TRANSITION_QML")" "1"
 check "and slows down at the end" "$(grep -c 'easing.type: Easing.OutCubic' "$TRANSITION_QML")" "1"
 
