@@ -138,6 +138,43 @@ latest_release_tag() {
     sort -V | tail -1 | cut -f2
 }
 
+# ---- One update at a time --------------------------------------------------
+#
+# Two runs at once can both find the same migration pending and both run it,
+# which breaks the promise that a migration runs once. So the rest of this
+# script runs again under flock, and a second update stops here.
+#
+# -o closes the lock's descriptor for that run. Without it every program the
+# update starts inherits the lock, and the bar, restarted near the end, would
+# keep holding it and refuse every later update. Measured: plain flock passed
+# the descriptor to a setsid grandchild, flock -o did not.
+#
+# One compound command that ends in exit. bash reads it whole before running
+# it, so this copy never reads on into a file the inner run replaces.
+if [[ -z ${HYPRSIMPLE_UPDATE_LOCKED-} ]]; then
+  mkdir -p "$HOME/.local/state/hyprsimple"
+  lock_status=0
+  HYPRSIMPLE_UPDATE_LOCKED=1 flock -n -o -E 75 "$HOME/.local/state/hyprsimple/update.lock" \
+    bash "${BASH_SOURCE[0]}" "$@" || lock_status=$?
+  if ((lock_status == 75)); then
+    echo -e "${RED}Another hyprsimple-update is already running.${NC}" >&2
+  fi
+  exit "$lock_status"
+fi
+
+# ---- Room to work ----------------------------------------------------------
+#
+# Packages land on /. Running out halfway leaves a package half installed and
+# migrations unrun, so this stops before the pull instead.
+MIN_FREE_GB="${HYPRSIMPLE_UPDATE_MIN_FREE_GB:-2}"
+free_bytes=$(df --output=avail -B1 / 2>/dev/null | tail -n 1 | tr -d ' ') || free_bytes=""
+if [[ $free_bytes =~ ^[0-9]+$ && $MIN_FREE_GB =~ ^[0-9]+$ ]] &&
+  ((free_bytes < MIN_FREE_GB * 1024 * 1024 * 1024)); then
+  echo -e "${RED}Only $((free_bytes / 1024 / 1024)) MiB is free on /, and an update needs ${MIN_FREE_GB} GiB.${NC}"
+  echo "Free some space, then run hyprsimple-update again."
+  exit 1
+fi
+
 if [[ ! -d $HYPRSIMPLE_PATH ]]; then
   echo -e "${RED}hyprsimple is not installed at $HYPRSIMPLE_PATH.${NC}"
   echo "Re-run ./install.sh from a fresh clone to set it up."
@@ -296,6 +333,29 @@ ensure_link() {
 }
 
 ensure_link "$HYPRSIMPLE_PATH/default/hypr" "$HOME/.config/hypr/hyprsimple" hypr
+
+# ---- Snapshot ----------------------------------------------------------------
+#
+# Only through a root config snapper already has, as CachyOS sets up on btrfs.
+# This never sets snapper up. It covers /, so packages and anything a migration
+# does there, not ~/.config. Taken only when the pull moved HEAD, because an
+# update that changed nothing has nothing to roll back.
+SNAPPER="${HYPRSIMPLE_SNAPPER:-snapper}"
+NEW_COMMIT=""
+[[ -d $HYPRSIMPLE_PATH/.git ]] && NEW_COMMIT=$(git -C "$HYPRSIMPLE_PATH" rev-parse HEAD 2>/dev/null)
+if [[ -n $PREV_COMMIT && -n $NEW_COMMIT && $PREV_COMMIT != "$NEW_COMMIT" ]] &&
+  command -v "$SNAPPER" >/dev/null; then
+  if "$SNAPPER" --csvout list-configs 2>/dev/null | cut -d, -f1 | grep -qx root; then
+    echo -e "\n${YELLOW}Taking a snapshot of / before packages and migrations...${NC}"
+    if sudo "$SNAPPER" -c root create -c number -d "hyprsimple-update ${PREV_COMMIT:0:7} to ${NEW_COMMIT:0:7}"; then
+      echo -e "${GREEN}Snapshot taken.${NC}"
+    else
+      echo -e "${YELLOW}The snapshot failed, so this update has none to roll back to. Carrying on.${NC}"
+    fi
+  else
+    echo -e "${YELLOW}snapper has no root config, so no snapshot was taken.${NC}"
+  fi
+fi
 
 # ---- Packages ------------------------------------------------------------
 
@@ -519,5 +579,27 @@ fi
 if pgrep -x Hyprland >/dev/null; then
   hyprctl reload >/dev/null || true
 fi
+
+# ---- Reboot owed -------------------------------------------------------------
+#
+# pacman removes the old kernel's modules when it installs a new one, so a
+# running kernel with no modules directory is one that is no longer installed.
+# A kernel built by hand keeps its own and is never flagged. A Hyprland binary
+# replaced under a running compositor shows as "(deleted)" in its exe link.
+MODULES_PATH="${HYPRSIMPLE_KERNEL_MODULES_PATH:-/usr/lib/modules}"
+PROC_PATH="${HYPRSIMPLE_PROC:-/proc}"
+reboot_reasons=()
+[[ -e $MODULES_PATH/$(uname -r)/modules.builtin ]] ||
+  reboot_reasons+=("the running kernel is no longer the installed one")
+while IFS= read -r pid; do
+  [[ -n $pid ]] || continue
+  if [[ $(readlink "$PROC_PATH/$pid/exe" 2>/dev/null) == *"(deleted)" ]]; then
+    reboot_reasons+=("Hyprland was updated while it was running")
+    break
+  fi
+done < <(pgrep -x Hyprland 2>/dev/null || true)
+for reason in "${reboot_reasons[@]}"; do
+  echo -e "\n${YELLOW}Reboot when you can: ${reason}.${NC}"
+done
 
 echo -e "\n${GREEN}hyprsimple is up to date.${NC}"
