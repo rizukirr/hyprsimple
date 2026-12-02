@@ -56,6 +56,10 @@ ShellRoot {
         id: idleWatch
     }
 
+    ThemeTransition {
+        id: themeTransition
+    }
+
     Registry { id: externalPlugins }
 
     // battery-monitor.sh puts the power profile and the brightness back when the
@@ -126,6 +130,29 @@ ShellRoot {
         // Closes every notification on screen.
         function dismissNotifications(): void {
             Notifications.dismissAll()
+        }
+
+        // The theme switch animation. theme-switcher.sh begins it before it
+        // changes anything, waits for it to be ready, and ends it once the new
+        // theme is in place. x and y are the pointer, in layout coordinates.
+        function beginThemeTransition(x: int, y: int): void {
+            themeTransition.begin(x, y, true)
+        }
+
+        function beginThemeTransitionCentred(): void {
+            themeTransition.begin(0, 0, false)
+        }
+
+        function themeTransitionReady(): bool {
+            return themeTransition.phase === "frozen"
+        }
+
+        function endThemeTransition(): void {
+            themeTransition.end()
+        }
+
+        function themeTransitionPhase(): string {
+            return themeTransition.phase
         }
     }
 }
