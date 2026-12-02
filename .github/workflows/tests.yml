@@ -37,15 +37,13 @@ jobs:
           sudo ln -sf /usr/bin/lua5.4 /usr/bin/lua
 
       # Runs first: a shell bug is worth seeing before a suite that may fail
-      # because of it. hotspot.sh is excluded as vendored third party, 2035
-      # lines of create_ap that this project does not maintain. Migrations are
-      # checked as bash explicitly, since they deliberately carry no shebang.
+      # because of it. Migrations are checked as bash explicitly, since they
+      # deliberately carry no shebang.
       - name: shellcheck
         run: |
-          # hotspot.sh is vendored create_ap, 2035 lines this project does not
-          # maintain. zsh.sh is zsh, which shellcheck cannot parse at all.
+          # zsh.sh is zsh, which shellcheck cannot parse at all.
           mapfile -t bins < <(find .local/bin -maxdepth 1 -name '*.sh' \
-            ! -name 'hotspot.sh' ! -name 'zsh.sh' | sort)
+            ! -name 'zsh.sh' | sort)
           # style is the lowest severity, and it is where SC2012 lives. Parsing
           # ls output is the one finding class this project has actually shipped
           # as a bug, in #52, so warning was set above the severity of the bugs
@@ -357,6 +355,9 @@ jobs:
 
       - name: script-rename-migration-test
         run: bash test/script-rename-migration-test.sh
+
+      - name: hotspot-removal-test
+        run: bash test/hotspot-removal-test.sh
 
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
