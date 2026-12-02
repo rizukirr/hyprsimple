@@ -267,6 +267,10 @@ hl.layer_rule({ match = { namespace = "selection" }, no_anim = true })
 -- launcher look as if it happened twice.
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, no_anim = true })
 
+-- The theme switch overlay shows the screen as it already is, then opens it
+-- with its own circle. A fade from Hyprland would dim it as it appears.
+hl.layer_rule({ match = { namespace = "hyprsimple-theme-transition" }, no_anim = true })
+
 -- =====================================================================
 -- Apply default opacity after apps have had a chance to opt out
 -- (was the trailing line in windows.conf)

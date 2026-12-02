@@ -126,6 +126,19 @@ check "and takes no keyboard focus" "$(grep -c 'keyboardFocus: WlrKeyboardFocus.
 # stayed whole for the whole reveal and then vanished in one frame.
 check "the mask is the circle drawn through a ShaderEffectSource" \
   "$(grep -c 'maskSource: holeTexture' "$TRANSITION_QML")$(grep -c 'hideSource: true' "$TRANSITION_QML")" "11"
+# The picker freezes nothing itself, but a theme it applies does, and a picker
+# still closing was frozen half drawn over the whole switch. So it applies once
+# its close animation has finished, and Hyprland adds no fade of its own to the
+# overlay.
+PICKER_QML="$BAR/panels/ImagePickerPanel.qml"
+check "the popup says when it has finished closing" \
+  "$(grep -c 'onFinished: panel.closed()' "$BAR/panels/PopupPanel.qml")" "1"
+check "and the picker applies a theme only then" \
+  "$(sed -n '/onClosed: {/,/^    }/p' "$PICKER_QML" | grep -c 'execDetached(\[...applyCommand, pendingKey\])')" "1"
+check "a pick taken back by reopening is dropped" \
+  "$(sed -n '/onOpenChanged: {/,/^    }/p' "$PICKER_QML" | grep -c 'pendingKey = ""')" "1"
+check "Hyprland does not fade the overlay" \
+  "$(grep -c 'namespace = "hyprsimple-theme-transition" }, no_anim = true' "$REPO/default/hypr/windows.lua")" "1"
 check "the reveal takes 840 ms" "$(grep -c 'duration: 840' "$TRANSITION_QML")" "1"
 check "and slows down at the end" "$(grep -c 'easing.type: Easing.OutCubic' "$TRANSITION_QML")" "1"
 
