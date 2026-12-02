@@ -44,6 +44,14 @@ get_battery_state() {
 BATTERY_LEVEL=$(get_battery_percentage)
 BATTERY_STATE=$(get_battery_state)
 
+# A one-time full charge (toggle-battery-limit.sh once) ends when the battery is
+# full or the charger comes out, and the limit goes back on.
+ONCE_FILE="$STATE_DIR/battery-limit-once"
+if [[ -f $ONCE_FILE ]] &&
+  { [[ $BATTERY_STATE == fully-charged || $BATTERY_STATE == discharging ]] || ((${BATTERY_LEVEL:-0} >= 100)); }; then
+  "$HOME/.local/bin/toggle-battery-limit.sh" on >/dev/null 2>&1 || true
+fi
+
 if [[ "$BATTERY_STATE" == "discharging" ]]; then
   # The lowest threshold the battery has fallen past, not every threshold it is
   # under. Acting inside the loop meant one 9% reading dimmed the screen three

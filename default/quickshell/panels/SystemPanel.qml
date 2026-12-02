@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.theme
@@ -35,6 +36,29 @@ PopupPanel {
     onOpenChanged: {
         stats.watchGpu = open
         if (open && !hasPowerModes) daemon.running = true
+        if (open) chargeLimitRead.running = true
+    }
+
+    // The battery charge limit, through toggle-battery-limit.sh. Read when the
+    // panel opens and after every change, so it shows what UPower reports, not
+    // the last click.
+    property string chargeLimit: "unsupported"
+    readonly property var chargeLimitModes: [
+        { value: "on", label: "On" },
+        { value: "once", label: "Full once" },
+        { value: "off", label: "Off" }
+    ]
+
+    Process {
+        id: chargeLimitRead
+        command: [Quickshell.env("HOME") + "/.local/bin/toggle-battery-limit.sh", "status"]
+        stdout: StdioCollector { id: chargeLimitOut }
+        onExited: root.chargeLimit = chargeLimitOut.text.trim() || "unsupported"
+    }
+
+    Process {
+        id: chargeLimitSet
+        onExited: chargeLimitRead.running = true
     }
 
     Process {
@@ -114,6 +138,23 @@ PopupPanel {
         color: Theme.muted
         font.pixelSize: Theme.fontSizeSmall
         wrapMode: Text.WordWrap
+    }
+
+    SectionLabel {
+        visible: root.chargeLimit !== "unsupported"
+        leftPadding: Theme.sm
+        text: "Charge limit"
+    }
+
+    Segmented {
+        visible: root.chargeLimit !== "unsupported"
+        anchors.horizontalCenter: parent.horizontalCenter
+        options: root.chargeLimitModes
+        value: root.chargeLimit
+        onChanged: value => {
+            chargeLimitSet.command = [Quickshell.env("HOME") + "/.local/bin/toggle-battery-limit.sh", value]
+            chargeLimitSet.running = true
+        }
     }
 
     Stat {
