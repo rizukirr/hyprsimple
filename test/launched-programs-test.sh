@@ -138,19 +138,7 @@ HARD_SCRIPT_DEPS=(
   # installs depends on it, so it was present here only because CachyOS pulls
   # it in through cachyos-settings and wireless-regdb. On a plain Arch machine
   # with exactly this list, it would not have been there.
-  "wifi-powersave.sh iw iw"
-
-  # hotspot.sh is vendored create_ap and excluded from the lint step, but the
-  # feature is aliased as `hotspot` and documented, and its dependencies are
-  # this project's problem. Four of the five below are in packages.txt already
-  # and are there for nothing else, which is what made the missing one stand
-  # out: the access point, its DHCP, its NAT and its entropy were all provided,
-  # and the tool that finds the interface was not.
-  "hotspot.sh iw iw"
-  "hotspot.sh hostapd hostapd"
-  "hotspot.sh dnsmasq dnsmasq"
-  "hotspot.sh iptables iptables"
-  "hotspot.sh haveged haveged"
+  "toggle-wifi-powersave.sh iw iw"
 )
 
 for entry in "${HARD_SCRIPT_DEPS[@]}"; do

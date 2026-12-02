@@ -4,7 +4,7 @@ echo "Enable thermald only on Intel laptops, disable it elsewhere"
 # and enable it unconditionally, so AMD machines and desktops have been running a
 # daemon that does nothing for them.
 
-CHECK="$HOME/.local/bin/hyprsimple-hw-intel-laptop.sh"
+CHECK="$HOME/.local/bin/hw-intel-laptop.sh"
 [[ -x $CHECK ]] || exit 0
 
 if bash "$CHECK"; then

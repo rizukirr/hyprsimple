@@ -2,13 +2,13 @@
 # Four keybound toggles that no suite had ever run. Two of them parsed hyprctl
 # output with a pattern hyprctl does not emit, and both failures were silent.
 #
-# monitor-mirror-toggle.sh asked whether the external display was already
+# toggle-monitor-mirror.sh asked whether the external display was already
 # mirroring by grepping for "mirror of eDP-1". hyprctl writes "mirrorOf: eDP-1",
 # 23 lines into the block, so `grep -A 5` could not have reached it even with
 # the right words. is_mirrored was therefore always false and SUPER+SHIFT+M
 # only ever turned mirroring on, never off.
 #
-# live-wallpaper-toggle.sh asked hyprpaper which wallpaper was on screen so
+# toggle-live-wallpaper.sh asked hyprpaper which wallpaper was on screen so
 # that switching live mode off would freeze on that one. hyprpaper answers
 # "eDP-1: /path"; the script stripped up to an "=" that is not there, kept the
 # "eDP-1: " prefix, failed its own -f check and fell back to the stale cache.
@@ -68,7 +68,7 @@ chmod +x "$STUB"/*
 
 run() { CALL_LOG="$LOG" MIRROR_PIDS="${MIRROR_PIDS:-/dev/null}" PATH="$STUB:/usr/bin:/bin" bash "$@"; }
 
-# --- monitor-mirror-toggle.sh -----------------------------------------------
+# --- toggle-monitor-mirror.sh -----------------------------------------------
 
 mirrored() { MONITORS_JSON="$FIX/monitors-mirrored.json" MONITORS_TXT="$FIX/monitors-mirrored.txt"; }
 extended() { MONITORS_JSON="$FIX/monitors-extended.json" MONITORS_TXT="$FIX/monitors-mirrored.txt"; }
@@ -77,7 +77,7 @@ mirror_run() {
   : >"$LOG"
   CALL_LOG="$LOG" MONITORS_JSON="$MONITORS_JSON" MONITORS_TXT="$MONITORS_TXT" \
     HYPRCTL_EVAL_REPLY="${HYPRCTL_EVAL_REPLY:-ok}" HYPRSIMPLE_MIRROR_FLAG="$MIRROR_FLAG" \
-    PATH="$STUB:/usr/bin:/bin" bash "$BIN/monitor-mirror-toggle.sh" "$@" >/dev/null 2>&1
+    PATH="$STUB:/usr/bin:/bin" bash "$BIN/toggle-monitor-mirror.sh" "$@" >/dev/null 2>&1
 }
 flag_state() { [[ -f $MIRROR_FLAG ]] && echo set || echo clear; }
 
@@ -127,7 +127,7 @@ unset HYPRCTL_EVAL_REPLY
 
 # --- the hotplug handler that makes on and quiet reachable -------------------
 #
-# monitor-mirror-toggle.sh documented this handler as its caller from the day
+# toggle-monitor-mirror.sh documented this handler as its caller from the day
 # on|off|quiet were added, and it was never written, so a projector did nothing
 # until a keypress.
 AUTOSTART="$REPO/default/hypr/autostart.lua"
@@ -190,9 +190,9 @@ mirror_run sideways
 check "an unknown mode exits non-zero rather than doing something" \
   "$( CALL_LOG=$LOG MONITORS_JSON=$MONITORS_JSON MONITORS_TXT=$MONITORS_TXT \
       HYPRSIMPLE_MIRROR_FLAG=$MIRROR_FLAG PATH="$STUB:/usr/bin:/bin" \
-      bash "$BIN/monitor-mirror-toggle.sh" sideways >/dev/null 2>&1; echo $? )" "2"
+      bash "$BIN/toggle-monitor-mirror.sh" sideways >/dev/null 2>&1; echo $? )" "2"
 
-# --- live-wallpaper-toggle.sh -----------------------------------------------
+# --- toggle-live-wallpaper.sh -----------------------------------------------
 
 # A theme with two backgrounds, the cache pointing at the first, hyprpaper
 # showing the second. Turning live mode off must keep the one on screen.
@@ -212,7 +212,7 @@ printf 'eDP-1: %s\n' "$THEME/backgrounds/1-elsewhere.jpg" >"$TMP/listactive.txt"
 : >"$LOG"
 HOME="$HOME_DIR" LISTACTIVE="$TMP/listactive.txt" \
   MONITORS_JSON="$FIX/monitors-extended.json" MONITORS_TXT="$FIX/monitors-mirrored.txt" \
-  run "$BIN/live-wallpaper-toggle.sh" off >/dev/null 2>&1
+  run "$BIN/toggle-live-wallpaper.sh" off >/dev/null 2>&1
 check "turning live wallpaper off keeps the one hyprpaper is showing" \
   "$(cat "$HOME_DIR/.cache/current_wallpaper_path")" "$THEME/backgrounds/1-elsewhere.jpg"
 check "and copies that same file into the cache" \
@@ -228,7 +228,7 @@ touch "$HOME_DIR/.cache/live_wallpaper_enabled"
 : >"$LOG"
 HOME="$HOME_DIR" LISTACTIVE="$TMP/listactive.txt" \
   MONITORS_JSON="$FIX/monitors-extended.json" MONITORS_TXT="$FIX/monitors-mirrored.txt" \
-  run "$BIN/live-wallpaper-toggle.sh" off >/dev/null 2>&1
+  run "$BIN/toggle-live-wallpaper.sh" off >/dev/null 2>&1
 check "a path outside the theme falls back to the cached wallpaper" \
   "$(cat "$HOME_DIR/.cache/current_wallpaper_path")" "$THEME/backgrounds/0-with-you.jpg"
 
@@ -291,7 +291,7 @@ check "critically, so it is not lost among the ordinary notifications" \
 check "and the switch really was attempted" \
   "$(grep -c 'set-default-sink bluez_output.AA' "$LOG")" "1"
 
-# --- virtual-mirror-toggle.sh -----------------------------------------------
+# --- toggle-virtual-mirror.sh -----------------------------------------------
 
 # A PATH that genuinely lacks wl-mirror. Dropping the stub is not enough on a
 # machine that has the real one in /usr/bin, which is how the first version of
@@ -307,7 +307,7 @@ fi
 
 : >"$LOG"
 CALL_LOG="$LOG" MONITORS_JSON="$FIX/monitors-extended.json" \
-  PATH="$BARE" bash "$BIN/virtual-mirror-toggle.sh" >/dev/null 2>&1
+  PATH="$BARE" bash "$BIN/toggle-virtual-mirror.sh" >/dev/null 2>&1
 rc=$?
 check "a missing wl-mirror exits non-zero" "$rc" "1"
 check "and does not announce a mirror that never started" \
@@ -353,7 +353,7 @@ kill_mirrors() {
 
 : >"$LOG"
 MONITORS_JSON="$FIX/monitors-extended.json" pgrep_RC=1 HYPRSIMPLE_MIRROR_START_WAIT=0.1 \
-  run "$BIN/virtual-mirror-toggle.sh" >/dev/null 2>&1
+  run "$BIN/toggle-virtual-mirror.sh" >/dev/null 2>&1
 rc=$?
 check "a wl-mirror that dies at once is not announced as mirroring" \
   "$(grep -c 'Mirroring' "$LOG")" "0"
@@ -365,7 +365,7 @@ check "and the script exits non-zero" "$rc" "1"
 cp "$STUB/wl-mirror-alive" "$STUB/wl-mirror"
 : >"$LOG"
 MONITORS_JSON="$FIX/monitors-extended.json" pgrep_RC=1 HYPRSIMPLE_MIRROR_START_WAIT=0.2 \
-  run "$BIN/virtual-mirror-toggle.sh" >/dev/null 2>&1
+  run "$BIN/toggle-virtual-mirror.sh" >/dev/null 2>&1
 rc=$?
 check "a wl-mirror that stays up is announced" \
   "$(grep -c 'Mirroring' "$LOG")" "1"
@@ -382,7 +382,7 @@ cat >"$TMP/monitors-none-focused.json" <<'JSONEOF'
 JSONEOF
 : >"$LOG"
 MONITORS_JSON="$TMP/monitors-none-focused.json" pgrep_RC=1 HYPRSIMPLE_MIRROR_START_WAIT=0.1 \
-  run "$BIN/virtual-mirror-toggle.sh" >/dev/null 2>&1
+  run "$BIN/toggle-virtual-mirror.sh" >/dev/null 2>&1
 rc=$?
 check "no focused monitor is reported rather than mirrored" \
   "$(grep -c 'Could not tell which monitor is focused' "$LOG")" "1"

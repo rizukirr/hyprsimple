@@ -338,7 +338,7 @@ detect_and_install_nvidia() {
   # model string that the driver regexes need. Asking twice costs a second
   # lspci on NVIDIA machines only, which is nothing in a script that installs a
   # desktop, and it keeps one definition of what counts as an NVIDIA GPU.
-  if ! bash "$DOTFILES_DIR/.local/bin/hyprsimple-hw-nvidia.sh"; then
+  if ! bash "$DOTFILES_DIR/.local/bin/hw-nvidia.sh"; then
     echo -e "${GREEN}No NVIDIA GPU detected, skipping${NC}"
     return 0
   fi
@@ -792,7 +792,7 @@ setup_firewall() {
 
 setup_battery() {
   echo -e "${YELLOW}Detecting battery...${NC}"
-  if bash "$DOTFILES_DIR/.local/bin/hyprsimple-hw-battery.sh"; then
+  if bash "$DOTFILES_DIR/.local/bin/hw-battery.sh"; then
     echo -e "${GREEN}Battery detected, setting balanced power profile${NC}"
     command -v powerprofilesctl &>/dev/null && powerprofilesctl set balanced
   else
@@ -1145,7 +1145,7 @@ systemctl --user enable --now hyprpolkitagent.service || true
 # Skipped where intel_lpmd already runs, which is the daemon CachyOS's chwd
 # enables for the same job. Two thermal policies pulling at one CPU is worse
 # than one. --needed, so a thermald the distribution installed is left alone.
-if bash "$DOTFILES_DIR/.local/bin/hyprsimple-hw-intel-laptop.sh"; then
+if bash "$DOTFILES_DIR/.local/bin/hw-intel-laptop.sh"; then
   if systemctl is-active --quiet intel_lpmd; then
     echo -e "${GREEN}intel_lpmd already manages thermals on this machine, so thermald is not installed${NC}"
   else

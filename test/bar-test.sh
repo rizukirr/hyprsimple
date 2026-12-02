@@ -96,7 +96,11 @@ check "and only in a window that is on screen" \
 # without a performance profile is not shown a control that does nothing.
 SYSTEM_PANEL="$BAR_DIR/panels/SystemPanel.qml"
 panel_code="$(sed 's|^[[:space:]]*//.*||' "$SYSTEM_PANEL")"
-check "the system panel has one power mode selector" "$(grep -c '^    Segmented {' <<<"$panel_code")" "1"
+# Two selectors in all: power mode and the battery charge limit. Each is told
+# apart by what it is bound to, so a second power mode selector still fails.
+check "the system panel has two selectors in all" "$(grep -c '^    Segmented {' <<<"$panel_code")" "2"
+check "the system panel has one power mode selector" "$(grep -c 'options: root.powerModes' <<<"$panel_code")" "1"
+check "and one charge limit selector" "$(grep -c 'options: root.chargeLimitModes' <<<"$panel_code")" "1"
 check "which sets the daemon's profile" "$(grep -c 'PowerProfiles.profile = ' <<<"$panel_code")" "1"
 check "and shows the profile the daemon reports" \
   "$(grep -c 'value: root.powerModes.find(mode => mode.profile === PowerProfiles.profile)' <<<"$panel_code")" "1"

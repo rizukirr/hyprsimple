@@ -13,7 +13,7 @@
 # tells you a screen lock is armed when it is not.
 #
 # Waited for and checked, the same way screen-record.sh checks its recorder and
-# virtual-mirror-toggle.sh its mirror. Overridable so the suite need not sit
+# toggle-virtual-mirror.sh its mirror. Overridable so the suite need not sit
 # through the wait.
 IDLE_START_WAIT="${HYPRSIMPLE_IDLE_START_WAIT:-0.4}"
 

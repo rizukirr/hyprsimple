@@ -58,8 +58,6 @@ kvantum
 # networking
 dnsmasq
 iptables
-hostapd
-haveged
 iw
 ufw
 

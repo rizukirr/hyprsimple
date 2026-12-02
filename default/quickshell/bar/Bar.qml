@@ -41,6 +41,31 @@ PanelWindow {
     required property Stats stats
     required property Idle idle
 
+    // What hyprsimple-update --check last found newer, or "" when it found
+    // nothing. Left as it was when origin could not be asked.
+    property string updateAvailable: ""
+
+    Process {
+        id: updateCheck
+        command: [Quickshell.env("HOME") + "/.local/bin/hyprsimple-update.sh", "--check"]
+        stdout: StdioCollector { id: updateCheckOut }
+        onExited: exitCode => {
+            if (exitCode === 0) bar.updateAvailable = updateCheckOut.text.trim()
+            else if (exitCode === 1) bar.updateAvailable = ""
+        }
+    }
+
+    // A minute after the bar starts, then every six hours.
+    Timer {
+        interval: 60 * 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            interval = 6 * 60 * 60 * 1000
+            updateCheck.running = true
+        }
+    }
+
     Row {
         id: leftGroup
         anchors { left: parent.left; leftMargin: Theme.barInset; verticalCenter: parent.verticalCenter }
@@ -98,6 +123,19 @@ PanelWindow {
         id: rightGroup
         anchors { right: parent.right; rightMargin: Theme.barInset; verticalCenter: parent.verticalCenter }
         spacing: Theme.sm
+
+        // Shown once a check has found something newer on this channel.
+        Capsule {
+            visible: bar.updateAvailable !== ""
+
+            StatusButton {
+                icon: Theme.icon.update
+                highlighted: true
+                tooltip: `Update available: ${bar.updateAvailable}. Click to update`
+                onClicked: Quickshell.execDetached(["ghostty", "-e", "bash", "-lc",
+                    "~/.local/bin/hyprsimple-update.sh; echo; read -rp 'Press enter to close '"])
+            }
+        }
 
         Capsule {
             StatusButton {
@@ -217,7 +255,7 @@ PanelWindow {
         // Live wallpaper, which the flag file records.
         switchLabel: "Cycle through these every 30 seconds"
         switchStateCommand: ["test", "-f", Quickshell.env("HOME") + "/.cache/live_wallpaper_enabled"]
-        switchCommand: [Quickshell.env("HOME") + "/.local/bin/live-wallpaper-toggle.sh"]
+        switchCommand: [Quickshell.env("HOME") + "/.local/bin/toggle-live-wallpaper.sh"]
     }
 
     // Recordings are made by hyprsimple's own script. The panel only chooses what

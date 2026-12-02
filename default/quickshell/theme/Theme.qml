@@ -199,6 +199,7 @@ Singleton {
         add: "add",
         loading: "progress_activity",
         battery: ["battery_0_bar", "battery_1_bar", "battery_2_bar", "battery_3_bar", "battery_4_bar", "battery_5_bar", "battery_6_bar", "battery_full"],
+        update: "system_update_alt",
         batteryCharging: "battery_charging_full",
         volume: ["volume_mute", "volume_down", "volume_up"],
         volumeMuted: "volume_off",

@@ -1,7 +1,7 @@
 #!/bin/bash
 # wifi.sh had no test at all, and the reason was structural: it read
 # /sys/class/net directly, so neither answer could be arranged on a machine
-# whose own wireless hardware is fixed. Its sibling wifi-powersave.sh was given
+# whose own wireless hardware is fixed. Its sibling toggle-wifi-powersave.sh was given
 # an overridable root for exactly that reason and has six checks. This one had
 # none, and two bugs.
 #

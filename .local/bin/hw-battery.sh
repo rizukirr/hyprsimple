@@ -3,7 +3,7 @@
 # Exit 0 if this machine has a battery, which is how hyprsimple decides it is a
 # laptop. Used as a condition, not run for output:
 #
-#   if hyprsimple-hw-battery.sh; then ...
+#   if hw-battery.sh; then ...
 #
 # The sysfs root is overridable so both answers can be tested on a machine
 # whose own battery presence is fixed.

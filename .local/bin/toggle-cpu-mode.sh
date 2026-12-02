@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: toggle_cpu_mode.sh <on|off>
+# Usage: toggle-cpu-mode.sh <on|off>
 #   on  - performance mode
 #   off - powersave mode
 
@@ -15,7 +15,7 @@ case "$1" in
     echo "CPU: powersave"
     ;;
   *)
-    echo "Usage: toggle_cpu_mode.sh <on|off>"
+    echo "Usage: toggle-cpu-mode.sh <on|off>"
     exit 1
     ;;
 esac

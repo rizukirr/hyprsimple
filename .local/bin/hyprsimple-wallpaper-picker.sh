@@ -13,7 +13,7 @@
 #
 # ~/.cache literally, not ${XDG_CACHE_HOME:-$HOME/.cache}. This file used to
 # honour XDG_CACHE_HOME and was alone in doing so: wallpaper-switcher.sh,
-# theme-switcher.sh and live-wallpaper-toggle.sh all write the record to
+# theme-switcher.sh and toggle-live-wallpaper.sh all write the record to
 # $HOME/.cache. On a machine with XDG_CACHE_HOME set, this read a path nobody
 # writes and offered the wrong pictures. Moving the writers instead would
 # strand the record every existing install already has.

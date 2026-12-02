@@ -41,14 +41,13 @@ end
 # own documentation describes.
 alias ls='lsd'
 alias ffile='~/.local/bin/search.sh'
-alias fany='~/.local/bin/search_by_keyword.sh'
+alias fany='~/.local/bin/search-by-keyword.sh'
 
 # networking
-alias hotspot='~/.local/bin/hotspot.sh'
 alias wifi='~/.local/bin/wifi.sh'
 
 # cpu mode
-alias cpu='~/.local/bin/toggle_cpu_mode.sh'
+alias cpu='~/.local/bin/toggle-cpu-mode.sh'
 
 # hyprsimple management
 alias hyprsimple-update='~/.local/bin/hyprsimple-update.sh'

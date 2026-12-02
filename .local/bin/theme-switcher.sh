@@ -237,3 +237,6 @@ if [[ -z "$THEME_SWITCHER_NO_RELOAD" ]]; then
   # read under that name: nord announced with gruvbox's wallpaper.
   notify-send "Theme Manager" "Theme '$THEME' applied!" -i "${WALLPAPER:-$CACHE_DIR/current_wallpaper}"
 fi
+
+# Your own hooks, after everything above has been applied.
+"$HOME/.local/bin/hyprsimple-hook.sh" theme-set "$THEME" || true

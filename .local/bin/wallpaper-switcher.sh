@@ -22,7 +22,7 @@ CACHE_DIR="$HOME/.cache"
 #
 # No readlink fallback on current_wallpaper. There used to be one, and it could
 # never fire: every writer of that file, here and in theme-switcher.sh and
-# live-wallpaper-toggle.sh, copies the picture rather than linking to it, so
+# toggle-live-wallpaper.sh, copies the picture rather than linking to it, so
 # readlink -f returned the copy's own path and BG_DIR came out as
 # $HOME/backgrounds. It read as a safety net and was a dead branch.
 CURRENT=$(cat "$CACHE_DIR/current_wallpaper_path" 2>/dev/null)
@@ -195,6 +195,9 @@ rm -f "$CACHE_DIR/live_wallpaper_enabled"
 write_hyprpaper_conf "$HOME/.cache/current_wallpaper"
 
 show_wallpaper "$SELECTED"
+
+# Your own hooks, once the new wallpaper is on screen.
+"$HOME/.local/bin/hyprsimple-hook.sh" wallpaper-set "$SELECTED" || true
 
 if (( ${ADDED:-0} > 1 )); then
   notify-send "Wallpaper" "Added $ADDED wallpapers, showing $(basename "$SELECTED")" -i "$SELECTED"

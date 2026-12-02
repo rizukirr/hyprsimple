@@ -2,7 +2,7 @@
 # Checks that a missing helper stops the script rather than being announced as
 # success.
 #
-# theme-switcher.sh, wallpaper-switcher.sh and live-wallpaper-toggle.sh source
+# theme-switcher.sh, wallpaper-switcher.sh and toggle-live-wallpaper.sh source
 # helpers out of ~/.local/bin. `source` on a file that is not there prints one
 # line and returns non-zero, and none of these set -e, so each carried on with
 # the helper's functions undefined. bash reports every missing function on
@@ -154,7 +154,7 @@ done
 # require_helper is itself sourced, so its own absence cannot be caught by it.
 # Each caller carries that one check inline.
 
-for script in theme-switcher.sh wallpaper-switcher.sh live-wallpaper-toggle.sh; do
+for script in theme-switcher.sh wallpaper-switcher.sh toggle-live-wallpaper.sh; do
   build_home "$HOME_FIXTURE"
   rm -f "$HOME_FIXTURE/.local/bin/hyprsimple-require.sh"
   run_in "$HOME_FIXTURE" "$script"
@@ -184,7 +184,7 @@ check "no script sources a helper without a check on it" "$blind_str" ""
 # And the one line that has to source without require_helper carries its own
 # check, on every caller.
 guarded=0
-for script in theme-switcher.sh wallpaper-switcher.sh live-wallpaper-toggle.sh; do
+for script in theme-switcher.sh wallpaper-switcher.sh toggle-live-wallpaper.sh; do
   sed 's/#.*//' "$BIN/$script" |
     grep -q 'source "$HOME/.local/bin/hyprsimple-require.sh" 2>/dev/null ||' &&
     guarded=$((guarded + 1))

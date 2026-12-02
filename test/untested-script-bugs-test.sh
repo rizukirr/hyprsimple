@@ -28,22 +28,22 @@ STUBEOF
   chmod +x "$STUB/$1"
 }
 
-# search_by_keyword.sh printed its usage and then searched anyway. rg treats an
+# search-by-keyword.sh printed its usage and then searched anyway. rg treats an
 # empty pattern as matching every line of every file, so `sk` with no argument
 # fed the whole tree to fzf.
 stub_logging rg; stub_logging fzf
 : >"$LOG"
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search_by_keyword.sh" >/dev/null 2>&1
+CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search-by-keyword.sh" >/dev/null 2>&1
 check "search_by_keyword with no argument exits non-zero" "$?" "1"
 check "search_by_keyword with no argument runs nothing" \
   "$(wc -l <"$LOG" | tr -d ' ')" "0"
 
 : >"$LOG"
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search_by_keyword.sh" needle >/dev/null 2>&1
+CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search-by-keyword.sh" needle >/dev/null 2>&1
 check "search_by_keyword with an argument still searches" \
   "$(grep -c '^rg .*needle' "$LOG")" "1"
 
-# wifi-powersave.sh sent iw's output to /dev/null and notified success either
+# toggle-wifi-powersave.sh sent iw's output to /dev/null and notified success either
 # way. iw exits 2 on a value it rejects and 1 on a missing one.
 stub_logging sudo 0
 cat >"$STUB/sudo" <<'STUBEOF'
@@ -60,7 +60,7 @@ mkdir -p "$TMP/net/wlan0/wireless" "$TMP/net/eth0"
 
 stub_logging iw 1
 : >"$LOG"
-CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/wifi-powersave.sh" on >/dev/null 2>&1
+CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/toggle-wifi-powersave.sh" on >/dev/null 2>&1
 rc=$?
 check "wifi-powersave exits non-zero when iw fails" "$rc" "1"
 check "wifi-powersave does not announce success when iw fails" \
@@ -70,26 +70,26 @@ check "wifi-powersave says so when it could not set it" \
 
 stub_logging iw 0
 : >"$LOG"
-CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/wifi-powersave.sh" on >/dev/null 2>&1
+CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/toggle-wifi-powersave.sh" on >/dev/null 2>&1
 check "wifi-powersave announces success when iw succeeds" \
   "$(grep -c 'notify-send.*Power save: on' "$LOG")" "1"
 
 : >"$LOG"
-CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/wifi-powersave.sh" onn >/dev/null 2>&1
+CALL_LOG="$LOG" HYPRSIMPLE_SYSFS_NET="$TMP/net" PATH="$STUB:$PATH" bash "$BIN/toggle-wifi-powersave.sh" onn >/dev/null 2>&1
 check "wifi-powersave rejects a value that is not on or off" "$?" "1"
 check "wifi-powersave runs no iw for a bad value" \
   "$(grep -c '^iw ' "$LOG")" "0"
 
-# toggle_cpu_mode.sh echoed the mode whether or not cpupower set it.
+# toggle-cpu-mode.sh echoed the mode whether or not cpupower set it.
 stub_logging cpupower 1
 : >"$LOG"
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/toggle_cpu_mode.sh" on >"$TMP/out" 2>/dev/null
+CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/toggle-cpu-mode.sh" on >"$TMP/out" 2>/dev/null
 check "toggle_cpu_mode exits non-zero when cpupower fails" "$?" "1"
 check "toggle_cpu_mode does not claim a mode it failed to set" \
   "$(grep -c '^CPU: performance$' "$TMP/out")" "0"
 
 stub_logging cpupower 0
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/toggle_cpu_mode.sh" on >"$TMP/out" 2>/dev/null
+CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/toggle-cpu-mode.sh" on >"$TMP/out" 2>/dev/null
 check "toggle_cpu_mode reports the mode when cpupower succeeds" \
   "$(grep -c '^CPU: performance$' "$TMP/out")" "1"
 

@@ -27,7 +27,7 @@ check() {
 BLOCK="$TMP/block.sh"
 sed -n '/^install_packages() {/,/^}/p' "$REPO/install.sh" >"$BLOCK"
 sed -n '/^# thermald is Intel-only/,/^fi$/p' "$REPO/install.sh" >>"$BLOCK"
-for marker in 'install_packages() {' 'hyprsimple-hw-intel-laptop.sh' 'intel_lpmd' 'thermald'; do
+for marker in 'install_packages() {' 'hw-intel-laptop.sh' 'intel_lpmd' 'thermald'; do
   if grep -qF -- "$marker" "$BLOCK"; then
     pass "lifted source contains $marker"
   else
@@ -58,7 +58,7 @@ chmod +x "$STUB"/*
 
 # A throwaway tree whose predicate answers as told.
 DOTFILES="$TMP/dotfiles"; mkdir -p "$DOTFILES/.local/bin"
-printf '#!/bin/bash\n[[ ${INTEL_LAPTOP:-no} == yes ]]\n' >"$DOTFILES/.local/bin/hyprsimple-hw-intel-laptop.sh"
+printf '#!/bin/bash\n[[ ${INTEL_LAPTOP:-no} == yes ]]\n' >"$DOTFILES/.local/bin/hw-intel-laptop.sh"
 
 run_block() {
   : >"$LOG"

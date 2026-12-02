@@ -33,16 +33,23 @@ Usage: hyprsimple-update [--stable | <branch>]
                  that branch.
   --stable       Switch to the newest release tag, and stay on releases.
   <branch>       Switch to that branch of origin, and stay on it.
+  --check        Only say whether this channel has something newer: prints
+                 it and exits 0, exits 1 when current, 2 when origin cannot
+                 be reached. Changes nothing.
 
 You only pass an argument when you want to change channel.
 EOF
 }
 
 CHANNEL_ARG=""
+CHECK_ONLY=0
 case "${1-}" in
   -h | --help)
     usage
     exit 0
+    ;;
+  --check)
+    CHECK_ONLY=1
     ;;
   --stable)
     CHANNEL_ARG="--stable"
@@ -137,6 +144,75 @@ latest_release_tag() {
     awk '{ key = $0; sub(/^v/, "", key); print key "\t" $0 }' |
     sort -V | tail -1 | cut -f2
 }
+
+# ---- Is there anything newer? ------------------------------------------------
+#
+# --check, for the bar. It asks origin and changes nothing here: no fetch into
+# the checkout and no lock, so it can run while an update does.
+if ((CHECK_ONLY)); then
+  [[ -d $HYPRSIMPLE_PATH/.git ]] || exit 2
+  head_commit=$(git -C "$HYPRSIMPLE_PATH" rev-parse HEAD 2>/dev/null) || exit 2
+  check_branch=$(git -C "$HYPRSIMPLE_PATH" symbolic-ref --quiet --short HEAD) || check_branch=""
+
+  if [[ -z $check_branch ]]; then
+    tag=$(latest_release_tag) || exit 2
+    [[ -n $tag ]] || exit 2
+    # An annotated tag lists the tag object, and with ^{} the commit it names.
+    # Sorted on the ref, the ^{} line comes last when there is one.
+    tag_commit=$(git_net ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" |
+      sort -k2 | tail -n 1 | cut -f1) || exit 2
+    [[ -n $tag_commit ]] || exit 2
+    [[ $tag_commit == "$head_commit" ]] && exit 1
+    echo "$tag"
+    exit 0
+  fi
+
+  remote_commit=$(git_net ls-remote origin "refs/heads/$check_branch" | cut -f1) || exit 2
+  [[ -n $remote_commit ]] || exit 2
+  if [[ $remote_commit == "$head_commit" ]] ||
+    git -C "$HYPRSIMPLE_PATH" merge-base --is-ancestor "$remote_commit" HEAD 2>/dev/null; then
+    exit 1
+  fi
+  echo "new commits on $check_branch"
+  exit 0
+fi
+
+# ---- One update at a time --------------------------------------------------
+#
+# Two runs at once can both find the same migration pending and both run it,
+# which breaks the promise that a migration runs once. So the rest of this
+# script runs again under flock, and a second update stops here.
+#
+# -o closes the lock's descriptor for that run. Without it every program the
+# update starts inherits the lock, and the bar, restarted near the end, would
+# keep holding it and refuse every later update. Measured: plain flock passed
+# the descriptor to a setsid grandchild, flock -o did not.
+#
+# One compound command that ends in exit. bash reads it whole before running
+# it, so this copy never reads on into a file the inner run replaces.
+if [[ -z ${HYPRSIMPLE_UPDATE_LOCKED-} ]]; then
+  mkdir -p "$HOME/.local/state/hyprsimple"
+  lock_status=0
+  HYPRSIMPLE_UPDATE_LOCKED=1 flock -n -o -E 75 "$HOME/.local/state/hyprsimple/update.lock" \
+    bash "${BASH_SOURCE[0]}" "$@" || lock_status=$?
+  if ((lock_status == 75)); then
+    echo -e "${RED}Another hyprsimple-update is already running.${NC}" >&2
+  fi
+  exit "$lock_status"
+fi
+
+# ---- Room to work ----------------------------------------------------------
+#
+# Packages land on /. Running out halfway leaves a package half installed and
+# migrations unrun, so this stops before the pull instead.
+MIN_FREE_GB="${HYPRSIMPLE_UPDATE_MIN_FREE_GB:-2}"
+free_bytes=$(df --output=avail -B1 / 2>/dev/null | tail -n 1 | tr -d ' ') || free_bytes=""
+if [[ $free_bytes =~ ^[0-9]+$ && $MIN_FREE_GB =~ ^[0-9]+$ ]] &&
+  ((free_bytes < MIN_FREE_GB * 1024 * 1024 * 1024)); then
+  echo -e "${RED}Only $((free_bytes / 1024 / 1024)) MiB is free on /, and an update needs ${MIN_FREE_GB} GiB.${NC}"
+  echo "Free some space, then run hyprsimple-update again."
+  exit 1
+fi
 
 if [[ ! -d $HYPRSIMPLE_PATH ]]; then
   echo -e "${RED}hyprsimple is not installed at $HYPRSIMPLE_PATH.${NC}"
@@ -296,6 +372,29 @@ ensure_link() {
 }
 
 ensure_link "$HYPRSIMPLE_PATH/default/hypr" "$HOME/.config/hypr/hyprsimple" hypr
+
+# ---- Snapshot ----------------------------------------------------------------
+#
+# Only through a root config snapper already has, as CachyOS sets up on btrfs.
+# This never sets snapper up. It covers /, so packages and anything a migration
+# does there, not ~/.config. Taken only when the pull moved HEAD, because an
+# update that changed nothing has nothing to roll back.
+SNAPPER="${HYPRSIMPLE_SNAPPER:-snapper}"
+NEW_COMMIT=""
+[[ -d $HYPRSIMPLE_PATH/.git ]] && NEW_COMMIT=$(git -C "$HYPRSIMPLE_PATH" rev-parse HEAD 2>/dev/null)
+if [[ -n $PREV_COMMIT && -n $NEW_COMMIT && $PREV_COMMIT != "$NEW_COMMIT" ]] &&
+  command -v "$SNAPPER" >/dev/null; then
+  if "$SNAPPER" --csvout list-configs 2>/dev/null | cut -d, -f1 | grep -qx root; then
+    echo -e "\n${YELLOW}Taking a snapshot of / before packages and migrations...${NC}"
+    if sudo "$SNAPPER" -c root create -c number -d "hyprsimple-update ${PREV_COMMIT:0:7} to ${NEW_COMMIT:0:7}"; then
+      echo -e "${GREEN}Snapshot taken.${NC}"
+    else
+      echo -e "${YELLOW}The snapshot failed, so this update has none to roll back to. Carrying on.${NC}"
+    fi
+  else
+    echo -e "${YELLOW}snapper has no root config, so no snapshot was taken.${NC}"
+  fi
+fi
 
 # ---- Packages ------------------------------------------------------------
 
@@ -519,5 +618,33 @@ fi
 if pgrep -x Hyprland >/dev/null; then
   hyprctl reload >/dev/null || true
 fi
+
+# ---- Your hooks --------------------------------------------------------------
+#
+# Copied into ~/.local/bin by the helper refresh above, so it is there on the
+# update that first ships it.
+"$HOME/.local/bin/hyprsimple-hook.sh" post-update || true
+
+# ---- Reboot owed -------------------------------------------------------------
+#
+# pacman removes the old kernel's modules when it installs a new one, so a
+# running kernel with no modules directory is one that is no longer installed.
+# A kernel built by hand keeps its own and is never flagged. A Hyprland binary
+# replaced under a running compositor shows as "(deleted)" in its exe link.
+MODULES_PATH="${HYPRSIMPLE_KERNEL_MODULES_PATH:-/usr/lib/modules}"
+PROC_PATH="${HYPRSIMPLE_PROC:-/proc}"
+reboot_reasons=()
+[[ -e $MODULES_PATH/$(uname -r)/modules.builtin ]] ||
+  reboot_reasons+=("the running kernel is no longer the installed one")
+while IFS= read -r pid; do
+  [[ -n $pid ]] || continue
+  if [[ $(readlink "$PROC_PATH/$pid/exe" 2>/dev/null) == *"(deleted)" ]]; then
+    reboot_reasons+=("Hyprland was updated while it was running")
+    break
+  fi
+done < <(pgrep -x Hyprland 2>/dev/null || true)
+for reason in "${reboot_reasons[@]}"; do
+  echo -e "\n${YELLOW}Reboot when you can: ${reason}.${NC}"
+done
 
 echo -e "\n${GREEN}hyprsimple is up to date.${NC}"
