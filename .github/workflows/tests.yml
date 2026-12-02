@@ -362,6 +362,9 @@ jobs:
       - name: update-safety-test
         run: bash test/update-safety-test.sh
 
+      - name: hooks-test
+        run: bash test/hooks-test.sh
+
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
       - name: suite-hygiene-test

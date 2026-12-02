@@ -580,6 +580,12 @@ if pgrep -x Hyprland >/dev/null; then
   hyprctl reload >/dev/null || true
 fi
 
+# ---- Your hooks --------------------------------------------------------------
+#
+# Copied into ~/.local/bin by the helper refresh above, so it is there on the
+# update that first ships it.
+"$HOME/.local/bin/hyprsimple-hook.sh" post-update || true
+
 # ---- Reboot owed -------------------------------------------------------------
 #
 # pacman removes the old kernel's modules when it installs a new one, so a

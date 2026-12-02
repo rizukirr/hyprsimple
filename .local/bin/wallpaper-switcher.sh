@@ -196,6 +196,9 @@ write_hyprpaper_conf "$HOME/.cache/current_wallpaper"
 
 show_wallpaper "$SELECTED"
 
+# Your own hooks, once the new wallpaper is on screen.
+"$HOME/.local/bin/hyprsimple-hook.sh" wallpaper-set "$SELECTED" || true
+
 if (( ${ADDED:-0} > 1 )); then
   notify-send "Wallpaper" "Added $ADDED wallpapers, showing $(basename "$SELECTED")" -i "$SELECTED"
 else
