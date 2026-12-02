@@ -374,6 +374,9 @@ jobs:
       - name: perf-footprint-test
         run: bash test/perf-footprint-test.sh
 
+      - name: theme-transition-test
+        run: bash test/theme-transition-test.sh
+
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
       - name: suite-hygiene-test
