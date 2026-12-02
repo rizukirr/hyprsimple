@@ -54,7 +54,7 @@ chmod +x "$STUB/sleep" "$STUB/notify-send" "$STUB/hyprctl" "$STUB/jq"
 HOME="$home" PATH="$STUB:$PATH" timeout 3 bash "$BIN/capslock-notify.sh" >/dev/null 2>&1
 check "capslock-notify.sh ran until it was stopped" "$?" "124"
 check "and started no sleep while it waited" \
-  "$(wc -l <"$TMP/sleep-calls" 2>/dev/null || echo 0)" "0"
+  "$(cat "$TMP/sleep-calls" 2>/dev/null | wc -l)" "0"
 
 # battery-monitor.sh runs every 30 seconds. One run at a steady 80% on battery
 # does nothing but read, so the upower calls counted here are its whole cost.
