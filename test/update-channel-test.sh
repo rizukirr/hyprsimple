@@ -305,13 +305,13 @@ else
   kill_stall_server
 fi
 
-# All three calls that reach origin go through the guard, not just the one the
-# checks above happen to exercise.
+# Every call that reaches origin goes through the guard, not just the one the
+# checks above happen to exercise. --check adds two ls-remote calls of its own.
 update_code() { sed 's/^[[:space:]]*#.*//' "$UPDATE"; }
 check "no call to origin bypasses the guard" \
   "$(update_code | grep -cE 'git -C "\$HYPRSIMPLE_PATH" (fetch|ls-remote)')" "0"
-check "and the guard is used by all four of them" \
-  "$(update_code | grep -cE 'git_net (fetch|ls-remote)')" "4"
+check "and the guard is used by all six of them" \
+  "$(update_code | grep -cE 'git_net (fetch|ls-remote)')" "6"
 check "the number of attempts is bounded and overridable" \
   "$(update_code | grep -c 'HYPRSIMPLE_GIT_ATTEMPTS')" "1"
 check "and it sets both halves of git's low speed check" \

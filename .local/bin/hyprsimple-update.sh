@@ -33,16 +33,23 @@ Usage: hyprsimple-update [--stable | <branch>]
                  that branch.
   --stable       Switch to the newest release tag, and stay on releases.
   <branch>       Switch to that branch of origin, and stay on it.
+  --check        Only say whether this channel has something newer: prints
+                 it and exits 0, exits 1 when current, 2 when origin cannot
+                 be reached. Changes nothing.
 
 You only pass an argument when you want to change channel.
 EOF
 }
 
 CHANNEL_ARG=""
+CHECK_ONLY=0
 case "${1-}" in
   -h | --help)
     usage
     exit 0
+    ;;
+  --check)
+    CHECK_ONLY=1
     ;;
   --stable)
     CHANNEL_ARG="--stable"
@@ -137,6 +144,38 @@ latest_release_tag() {
     awk '{ key = $0; sub(/^v/, "", key); print key "\t" $0 }' |
     sort -V | tail -1 | cut -f2
 }
+
+# ---- Is there anything newer? ------------------------------------------------
+#
+# --check, for the bar. It asks origin and changes nothing here: no fetch into
+# the checkout and no lock, so it can run while an update does.
+if ((CHECK_ONLY)); then
+  [[ -d $HYPRSIMPLE_PATH/.git ]] || exit 2
+  head_commit=$(git -C "$HYPRSIMPLE_PATH" rev-parse HEAD 2>/dev/null) || exit 2
+  check_branch=$(git -C "$HYPRSIMPLE_PATH" symbolic-ref --quiet --short HEAD) || check_branch=""
+
+  if [[ -z $check_branch ]]; then
+    tag=$(latest_release_tag) || exit 2
+    [[ -n $tag ]] || exit 2
+    # An annotated tag lists the tag object, and with ^{} the commit it names.
+    # Sorted on the ref, the ^{} line comes last when there is one.
+    tag_commit=$(git_net ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" |
+      sort -k2 | tail -n 1 | cut -f1) || exit 2
+    [[ -n $tag_commit ]] || exit 2
+    [[ $tag_commit == "$head_commit" ]] && exit 1
+    echo "$tag"
+    exit 0
+  fi
+
+  remote_commit=$(git_net ls-remote origin "refs/heads/$check_branch" | cut -f1) || exit 2
+  [[ -n $remote_commit ]] || exit 2
+  if [[ $remote_commit == "$head_commit" ]] ||
+    git -C "$HYPRSIMPLE_PATH" merge-base --is-ancestor "$remote_commit" HEAD 2>/dev/null; then
+    exit 1
+  fi
+  echo "new commits on $check_branch"
+  exit 0
+fi
 
 # ---- One update at a time --------------------------------------------------
 #
