@@ -40,6 +40,22 @@ mkdir -p "$STUB"
 check "no animation loops forever" \
   "$(grep -c 'style = "loop"' "$REPO/default/hypr/looknfeel.lua")" "0"
 
+BIN="$REPO/.local/bin"
+
+# capslock-notify.sh runs for the whole session, so how it waits between looks
+# is paid twice a second. A sleep on PATH that logs shows whether it forks one.
+# On a machine with no capslock LED it asks hyprctl, stubbed here to answer
+# the same every time.
+printf '#!/bin/bash\necho "$*" >>"%s/sleep-calls"\n/usr/bin/sleep "$@"\n' "$TMP" >"$STUB/sleep"
+printf '#!/bin/bash\necho "$*" >>"%s/notified"\n' "$TMP" >"$STUB/notify-send"
+printf '#!/bin/bash\necho false\n' >"$STUB/hyprctl"
+printf '#!/bin/bash\ncat\n' >"$STUB/jq"
+chmod +x "$STUB/sleep" "$STUB/notify-send" "$STUB/hyprctl" "$STUB/jq"
+HOME="$home" PATH="$STUB:$PATH" timeout 3 bash "$BIN/capslock-notify.sh" >/dev/null 2>&1
+check "capslock-notify.sh ran until it was stopped" "$?" "124"
+check "and started no sleep while it waited" \
+  "$(wc -l <"$TMP/sleep-calls" 2>/dev/null || echo 0)" "0"
+
 if ((failures > 0)); then
   printf '\n%s check(s) failed\n' "$failures" >&2
   exit 1

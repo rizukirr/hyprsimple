@@ -23,6 +23,12 @@ fi
 # Initialize state
 previous_state=$(read_state)
 
+# Something to wait on without starting a process each time: a pipe this script
+# holds both ends of, so a read on it never sees data or an end of file and
+# returns at its timeout. /usr/bin/sleep here was two processes a second for
+# the whole session.
+exec {wait_fd}<> <(:)
+
 # Poll for capslock state changes
 while true; do
   current_state=$(read_state)
@@ -36,5 +42,5 @@ while true; do
     previous_state="$current_state"
   fi
 
-  sleep 0.5
+  read -rt 0.5 -u "$wait_fd"
 done
