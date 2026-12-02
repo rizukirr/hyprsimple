@@ -31,6 +31,31 @@ fi
 
 THEME_PATH="$THEMES_DIR/$THEME"
 
+# The bar freezes every screen before anything below changes it, and opens the
+# new theme through a circle from the pointer once it is all in place. A bar
+# that is not running, or does not answer, leaves the switch as it always was.
+BAR="${HYPRSIMPLE_PATH:-$HOME/.local/share/hyprsimple}/default/quickshell"
+bar_call() { timeout 2 qs -p "$BAR" ipc call bar "$@" 2>/dev/null; }
+end_transition() { bar_call endThemeTransition >/dev/null; }
+TRANSITION=0
+if [[ -z "$THEME_SWITCHER_NO_RELOAD" && -d $THEME_PATH ]]; then
+  read -r cursor_x cursor_y < <(hyprctl cursorpos 2>/dev/null | tr -d ',')
+  if [[ $cursor_x =~ ^-?[0-9]+$ && $cursor_y =~ ^-?[0-9]+$ ]]; then
+    bar_call beginThemeTransition "$cursor_x" "$cursor_y" >/dev/null && TRANSITION=1
+  else
+    bar_call beginThemeTransitionCentred >/dev/null && TRANSITION=1
+  fi
+  if ((TRANSITION)); then
+    # Ended however this script stops, so a switch that fails part way does not
+    # leave the old theme frozen on screen until the bar gives up on it.
+    trap end_transition EXIT
+    # Each call takes about 75 ms, so this waits a second at most.
+    for _ in {1..12}; do
+      [[ $(bar_call themeTransitionReady) == true ]] && break
+    done
+  fi
+fi
+
 # 1. Generate configs from templates (if colors.toml exists)
 if [[ -f "$THEME_PATH/colors.toml" ]]; then
   "$HOME/.local/bin/theme-apply-templates.sh" "$THEME_PATH"
@@ -236,6 +261,12 @@ if [[ -z "$THEME_SWITCHER_NO_RELOAD" ]]; then
   # name for every theme, and the notification showed the picture it had first
   # read under that name: nord announced with gruvbox's wallpaper.
   notify-send "Theme Manager" "Theme '$THEME' applied!" -i "${WALLPAPER:-$CACHE_DIR/current_wallpaper}"
+
+  # Before the user's hooks, which may take their time.
+  if ((TRANSITION)); then
+    end_transition
+    trap - EXIT
+  fi
 fi
 
 # Your own hooks, after everything above has been applied.
