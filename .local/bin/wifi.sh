@@ -46,7 +46,7 @@ esac
 # whose WiFi works perfectly well. Looking only at that one was the bug.
 #
 # The sysfs root is overridable so both the has-wireless and no-wireless paths
-# can be tested on one machine, matching wifi-powersave.sh.
+# can be tested on one machine, matching toggle-wifi-powersave.sh.
 SYSFS_NET="${HYPRSIMPLE_SYSFS_NET:-/sys/class/net}"
 
 IFACE=""

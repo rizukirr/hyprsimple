@@ -355,6 +355,9 @@ jobs:
       - name: uninstall-test
         run: bash test/uninstall-test.sh
 
+      - name: script-rename-migration-test
+        run: bash test/script-rename-migration-test.sh
+
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
       - name: suite-hygiene-test

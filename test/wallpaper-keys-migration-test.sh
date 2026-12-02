@@ -102,7 +102,7 @@ check "and still binds the picker" \
 # What the two keys did is still reachable, from the picker.
 BAR_QML="$REPO/default/quickshell/bar/Bar.qml"
 check "the picker has the live wallpaper switch" \
-  "$(grep -c 'switchCommand: \[Quickshell.env("HOME") + "/.local/bin/live-wallpaper-toggle.sh"\]' "$BAR_QML")" "1"
+  "$(grep -c 'switchCommand: \[Quickshell.env("HOME") + "/.local/bin/toggle-live-wallpaper.sh"\]' "$BAR_QML")" "1"
 check "which reads the flag live wallpaper is recorded in" \
   "$(grep -c 'switchStateCommand: \["test", "-f", Quickshell.env("HOME") + "/.cache/live_wallpaper_enabled"\]' "$BAR_QML")" "1"
 

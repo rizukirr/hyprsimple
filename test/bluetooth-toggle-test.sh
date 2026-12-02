@@ -1,5 +1,5 @@
 #!/bin/bash
-# bluetooth-toggle.sh read the adapter's power state from dbus at a hardcoded
+# toggle-bluetooth.sh read the adapter's power state from dbus at a hardcoded
 # object path:
 #
 #   dbus-send --system ... --dest=org.bluez /org/bluez/hci0 ... Powered
@@ -10,7 +10,7 @@
 #
 # When they disagree the read fails, is_powered is permanently false, and the
 # toggle powers the adapter on every single time and never off. That is the
-# same one-way switch monitor-mirror-toggle.sh had, where a check that could
+# same one-way switch toggle-monitor-mirror.sh had, where a check that could
 # never be true made a toggle act in one direction only.
 #
 # Reading now goes through bluetoothctl too, so both halves mean the same
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$REPO/.local/bin/bluetooth-toggle.sh"
+SCRIPT="$REPO/.local/bin/toggle-bluetooth.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP:?}"' EXIT
 
@@ -115,7 +115,7 @@ check "and powers nothing" "$(grep -c 'bluetoothctl power' "$LOG")" "0"
 run hci0 yes bogus
 check "an unknown argument exits non-zero" "$(cat "$TMP/rc")" "1"
 check "and writes nothing to stdout" "$(wc -c <"$TMP/out" | tr -d ' ')" "0"
-check "and puts the usage line on stderr" "$(grep -c 'Usage: bluetooth-toggle.sh' "$TMP/err")" "1"
+check "and puts the usage line on stderr" "$(grep -c 'Usage: toggle-bluetooth.sh' "$TMP/err")" "1"
 
 if (( failures > 0 )); then
   printf '\n%s check(s) failed\n' "$failures" >&2

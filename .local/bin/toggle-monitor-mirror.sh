@@ -3,7 +3,7 @@
 # Toggle between extended and mirror mode
 # Auto-detects primary (built-in) and external monitors
 #
-# Usage: monitor-mirror-toggle.sh [on|off|toggle|restore|recover] [quiet]
+# Usage: toggle-monitor-mirror.sh [on|off|toggle|restore|recover] [quiet]
 #   on      - force mirror mode
 #   off     - force extended mode
 #   toggle  - flip current mode (default)

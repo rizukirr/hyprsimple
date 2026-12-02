@@ -100,7 +100,7 @@ check "every alias target exists in .local/bin" "$missing_str" ""
 # ---- and everything that target runs has to be installed ------------------
 #
 # "the alias target exists" is not the same as "the alias works". search.sh and
-# search_by_keyword.sh, reached by `ffile` and `fany` in all three shells, both
+# search-by-keyword.sh, reached by `ffile` and `fany` in all three shells, both
 # preview with bat, and nothing in packages.txt or aur-packages.txt installed it
 # or pulled it in. Verified against the transitive closure of both lists: 633
 # packages, and bat in none of them. Both aliases shipped with a dead preview
@@ -278,7 +278,7 @@ check "and grep comes from base, so it is there to be left alone" \
 
 # ---- a usage line has to name something that exists -----------------------
 #
-# search_by_keyword.sh printed "Usage sk [keyword]". There has never been an sk,
+# search-by-keyword.sh printed "Usage sk [keyword]". There has never been an sk,
 # not as a script and not as an alias in any of the three shells, so the one
 # message the script prints told the user to run a command that does not exist.
 

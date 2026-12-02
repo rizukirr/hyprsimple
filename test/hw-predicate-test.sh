@@ -38,17 +38,17 @@ STUBEOF
 }
 
 with_nvidia
-PATH="$STUB:$PATH" bash "$BIN/hyprsimple-hw-nvidia.sh"
+PATH="$STUB:$PATH" bash "$BIN/hw-nvidia.sh"
 check "nvidia predicate exits 0 when lspci reports one" "$?" "0"
 
-out=$(PATH="$STUB:$PATH" bash "$BIN/hyprsimple-hw-nvidia.sh" 2>/dev/null)
+out=$(PATH="$STUB:$PATH" bash "$BIN/hw-nvidia.sh" 2>/dev/null)
 check "nvidia predicate prints nothing when it says yes" "$out" ""
 
 without_nvidia
-PATH="$STUB:$PATH" bash "$BIN/hyprsimple-hw-nvidia.sh"
+PATH="$STUB:$PATH" bash "$BIN/hw-nvidia.sh"
 check "nvidia predicate exits non-zero when lspci reports none" "$?" "1"
 
-out=$(PATH="$STUB:$PATH" bash "$BIN/hyprsimple-hw-nvidia.sh" 2>/dev/null)
+out=$(PATH="$STUB:$PATH" bash "$BIN/hw-nvidia.sh" 2>/dev/null)
 check "nvidia predicate prints nothing when it says no" "$out" ""
 
 # The battery predicate reads sysfs, which no PATH stub can replace, so it
@@ -56,16 +56,16 @@ check "nvidia predicate prints nothing when it says no" "$out" ""
 # is the only reason both answers are reachable on one machine.
 mkdir -p "$TMP/power-with/BAT0" "$TMP/power-without/AC"
 
-HYPRSIMPLE_SYSFS_POWER="$TMP/power-with" bash "$BIN/hyprsimple-hw-battery.sh"
+HYPRSIMPLE_SYSFS_POWER="$TMP/power-with" bash "$BIN/hw-battery.sh"
 check "battery predicate exits 0 when a BAT entry exists" "$?" "0"
 
-out=$(HYPRSIMPLE_SYSFS_POWER="$TMP/power-with" bash "$BIN/hyprsimple-hw-battery.sh" 2>/dev/null)
+out=$(HYPRSIMPLE_SYSFS_POWER="$TMP/power-with" bash "$BIN/hw-battery.sh" 2>/dev/null)
 check "battery predicate prints nothing when it says yes" "$out" ""
 
-HYPRSIMPLE_SYSFS_POWER="$TMP/power-without" bash "$BIN/hyprsimple-hw-battery.sh"
+HYPRSIMPLE_SYSFS_POWER="$TMP/power-without" bash "$BIN/hw-battery.sh"
 check "battery predicate exits non-zero with no BAT entry" "$?" "1"
 
-out=$(HYPRSIMPLE_SYSFS_POWER="$TMP/power-without" bash "$BIN/hyprsimple-hw-battery.sh" 2>/dev/null)
+out=$(HYPRSIMPLE_SYSFS_POWER="$TMP/power-without" bash "$BIN/hw-battery.sh" 2>/dev/null)
 check "battery predicate prints nothing when it says no" "$out" ""
 
 # The duplication this change exists to remove. One definition of the battery
@@ -77,7 +77,7 @@ check "the battery question is asked in one place" \
 check "no caller answers the nvidia question from a captured string" \
   "$(grep -c 'if \[\[ -z \$NVIDIA \]\]' "$REPO/install.sh")" "0"
 check "hw-intel-laptop defers to the battery predicate" \
-  "$(grep -c 'hyprsimple-hw-battery.sh' "$BIN/hyprsimple-hw-intel-laptop.sh")" "1"
+  "$(grep -c 'hw-battery.sh' "$BIN/hw-intel-laptop.sh")" "1"
 
 # install.sh populates ~/.local/bin at line 538, but calls setup_battery at
 # 404. A predicate invoked from the home directory does not exist yet at that
@@ -85,9 +85,9 @@ check "hw-intel-laptop defers to the battery predicate" \
 # set a performance power profile on a laptop. Calling the repo copy has no
 # such ordering dependency, because install.sh runs from the repo.
 check "install.sh calls predicates from the repo, not the home directory" \
-  "$(grep -c 'bash "\$HOME/.local/bin/hyprsimple-hw-' "$REPO/install.sh")" "0"
+  "$(grep -c 'bash "\$HOME/.local/bin/hw-' "$REPO/install.sh")" "0"
 check "install.sh calls all three predicates from DOTFILES_DIR" \
-  "$(grep -c 'bash "\$DOTFILES_DIR/.local/bin/hyprsimple-hw-' "$REPO/install.sh")" "3"
+  "$(grep -c 'bash "\$DOTFILES_DIR/.local/bin/hw-' "$REPO/install.sh")" "3"
 
 if (( failures > 0 )); then
   printf '\n%d check(s) failed\n' "$failures" >&2

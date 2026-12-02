@@ -119,9 +119,9 @@ mkdir -p "$HOME_DIR/.local/bin" "$HOME_DIR/Videos"
 
 # The NVIDIA predicate decides the recorder, so the test sets its answer.
 set_gpu() {
-  if [[ $1 == nvidia ]]; then printf '#!/bin/bash\nexit 0\n' >"$HOME_DIR/.local/bin/hyprsimple-hw-nvidia.sh"
-  else printf '#!/bin/bash\nexit 1\n' >"$HOME_DIR/.local/bin/hyprsimple-hw-nvidia.sh"; fi
-  chmod +x "$HOME_DIR/.local/bin/hyprsimple-hw-nvidia.sh"
+  if [[ $1 == nvidia ]]; then printf '#!/bin/bash\nexit 0\n' >"$HOME_DIR/.local/bin/hw-nvidia.sh"
+  else printf '#!/bin/bash\nexit 1\n' >"$HOME_DIR/.local/bin/hw-nvidia.sh"; fi
+  chmod +x "$HOME_DIR/.local/bin/hw-nvidia.sh"
 }
 
 SINK="alsa_output.pci-0000_00_1f.3.analog-stereo"

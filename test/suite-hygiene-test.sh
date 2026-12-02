@@ -481,6 +481,13 @@ if (( callers < 3 )); then
 else
   pass "$callers migrations touch the session, and none of them reads a value from it"
 fi
+# Scripts renamed to follow the prefix rule in AGENTS.md. A shipped caller still
+# using an old name calls a file that no longer exists on an updated install.
+# Fixtures and migrations keep old names on purpose: they record what users had.
+stale_names=$(grep -rlE '(^|[^A-Za-z0-9_.-])(toggle_cpu_mode|bluetooth-toggle|live-wallpaper-toggle|monitor-mirror-toggle|virtual-mirror-toggle|wifi-powersave|hyprsimple-hw-battery|hyprsimple-hw-intel-laptop|hyprsimple-hw-nvidia|search_by_keyword)\.sh' \
+  "$REPO/.local" "$REPO/default" "$REPO/install.sh" "$REPO/.github" 2>/dev/null | sed "s|^$REPO/||" | sort | tr '\n' ' ')
+check "no shipped file calls a script by its pre-rename name" "$stale_names" ""
+
 if [[ $failures -gt 0 ]]; then
   printf '\n%d check(s) failed\n' "$failures" >&2
   exit 1

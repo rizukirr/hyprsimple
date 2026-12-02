@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Usage: wifi-powersave.sh <on|off>
+# Usage: toggle-wifi-powersave.sh <on|off>
 
 if [[ $1 != on && $1 != off ]]; then
-  echo "Usage: wifi-powersave.sh <on|off>" >&2
+  echo "Usage: toggle-wifi-powersave.sh <on|off>" >&2
   exit 1
 fi
 

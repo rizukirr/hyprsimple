@@ -4,7 +4,7 @@
 #
 # autostart.lua ran this on every Hyprland start:
 #
-#   live-wallpaper-toggle.sh on
+#   toggle-live-wallpaper.sh on
 #
 # and "on" turns it on unless the flag file already says it is on. Turning it
 # off with SUPER+CTRL+W removes that flag, so the next login turned it straight
@@ -45,7 +45,7 @@ setup() {
     "$HOME_DIR/.config/hypr/themes/demo/backgrounds"
   # hyprsimple-require.sh too: the scripts test for their helpers before
   # sourcing them, so a fixture without it stops rather than running.
-  cp "$BIN/live-wallpaper-toggle.sh" "$BIN/hypr-helpers.sh" \
+  cp "$BIN/toggle-live-wallpaper.sh" "$BIN/hypr-helpers.sh" \
     "$BIN/hyprsimple-require.sh" "$HOME_DIR/.local/bin/"
   printf 'x\n' >"$HOME_DIR/.config/hypr/themes/demo/backgrounds/a.jpg"
   printf 'x\n' >"$HOME_DIR/.config/hypr/themes/demo/backgrounds/b.jpg"
@@ -56,7 +56,7 @@ setup() {
 }
 run() {
   HOME="$HOME_DIR" PATH="$STUB:/usr/bin:/bin" \
-    bash "$HOME_DIR/.local/bin/live-wallpaper-toggle.sh" "$1" >/dev/null 2>&1
+    bash "$HOME_DIR/.local/bin/toggle-live-wallpaper.sh" "$1" >/dev/null 2>&1
 }
 flag() { [[ -f $HOME_DIR/.cache/live_wallpaper_enabled ]] && echo on || echo off; }
 # grep -c prints 0 and exits 1 when it matches nothing, so a `|| echo 0` here
@@ -101,7 +101,7 @@ check "install.sh does not turn live wallpaper on" \
   "$(grep -c 'live_wallpaper_enabled' <<<"$install_code")" "0"
 # It is turned on from the wallpaper picker, which has a switch for it.
 check "the picker's switch still turns it on" \
-  "$(grep -c 'switchCommand: \[Quickshell.env("HOME") + "/.local/bin/live-wallpaper-toggle.sh"\]' "$REPO/default/quickshell/bar/Bar.qml")" "1"
+  "$(grep -c 'switchCommand: \[Quickshell.env("HOME") + "/.local/bin/toggle-live-wallpaper.sh"\]' "$REPO/default/quickshell/bar/Bar.qml")" "1"
 
 setup
 run on
@@ -144,9 +144,9 @@ check "and back on" "$(flag)" "on"
 # first "--" anywhere deleted half the code it was meant to preserve.
 code_of() { sed 's/^[[:space:]]*--.*//' "$1"; }
 check "autostart runs apply" \
-  "$(code_of "$REPO/default/hypr/autostart.lua" | grep -c 'live-wallpaper-toggle.sh apply')" "1"
+  "$(code_of "$REPO/default/hypr/autostart.lua" | grep -c 'toggle-live-wallpaper.sh apply')" "1"
 check "and no longer forces it on" \
-  "$(code_of "$REPO/default/hypr/autostart.lua" | grep -c 'live-wallpaper-toggle.sh on')" "0"
+  "$(code_of "$REPO/default/hypr/autostart.lua" | grep -c 'toggle-live-wallpaper.sh on')" "0"
 # Naming a command that must survive, rather than a line count: a count is
 # either brittle or, if read from the file itself, a comparison with itself.
 check "stripping comments leaves the file's code intact" \
@@ -172,7 +172,7 @@ chmod +x "$STUB/notify-send"
 
 run_notifying() {
   NOTIFY_LOG="$NLOG" HOME="$HOME_DIR" PATH="$STUB:/usr/bin:/bin" \
-    bash "$HOME_DIR/.local/bin/live-wallpaper-toggle.sh" "$1" >/dev/null 2>&1
+    bash "$HOME_DIR/.local/bin/toggle-live-wallpaper.sh" "$1" >/dev/null 2>&1
   printf '%s' "$?" >"$TMP/lw-rc"
 }
 

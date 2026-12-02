@@ -7,7 +7,7 @@
 # as anything else, which a USB dongle does whenever a built-in radio already
 # holds hci0, made that read fail every time. is_powered was then permanently
 # false, so the toggle only ever powered the adapter on and never off: the same
-# one-way switch monitor-mirror-toggle.sh had.
+# one-way switch toggle-monitor-mirror.sh had.
 #
 # bluetoothctl acts on the default controller, so reading and writing now agree
 # about which adapter is meant, whatever it is called.

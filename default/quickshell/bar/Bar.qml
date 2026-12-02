@@ -217,7 +217,7 @@ PanelWindow {
         // Live wallpaper, which the flag file records.
         switchLabel: "Cycle through these every 30 seconds"
         switchStateCommand: ["test", "-f", Quickshell.env("HOME") + "/.cache/live_wallpaper_enabled"]
-        switchCommand: [Quickshell.env("HOME") + "/.local/bin/live-wallpaper-toggle.sh"]
+        switchCommand: [Quickshell.env("HOME") + "/.local/bin/toggle-live-wallpaper.sh"]
     }
 
     // Recordings are made by hyprsimple's own script. The panel only chooses what

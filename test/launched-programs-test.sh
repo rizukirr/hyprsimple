@@ -138,7 +138,7 @@ HARD_SCRIPT_DEPS=(
   # installs depends on it, so it was present here only because CachyOS pulls
   # it in through cachyos-settings and wireless-regdb. On a plain Arch machine
   # with exactly this list, it would not have been there.
-  "wifi-powersave.sh iw iw"
+  "toggle-wifi-powersave.sh iw iw"
 
   # hotspot.sh is vendored create_ap and excluded from the lint step, but the
   # feature is aliased as `hotspot` and documented, and its dependencies are

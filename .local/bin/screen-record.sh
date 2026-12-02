@@ -51,7 +51,7 @@ start_screenrecording() {
   # decision made instead of looking.
   local recorder="" candidate
   local preferred=(wl-screenrec wf-recorder)
-  if "$HOME/.local/bin/hyprsimple-hw-nvidia.sh"; then
+  if "$HOME/.local/bin/hw-nvidia.sh"; then
     preferred=(wf-recorder wl-screenrec)
   fi
   for candidate in "${preferred[@]}"; do
