@@ -90,11 +90,26 @@ PopupPanel {
         current = Math.max(0, Math.min(results.length - 1, current + step))
     }
 
+    // Applied once the panel has finished closing. A theme switch freezes the
+    // screen as it is, and a picker still closing was frozen half drawn over
+    // the whole switch.
+    property string pendingKey: ""
+
     function apply(entry) {
         if (!entry) return
+        if (entry.add) {
+            dismiss()
+            Quickshell.execDetached(addCommand)
+            return
+        }
+        pendingKey = entry.key
         dismiss()
-        if (entry.add) Quickshell.execDetached(addCommand)
-        else Quickshell.execDetached([...applyCommand, entry.key])
+    }
+
+    onClosed: {
+        if (pendingKey === "") return
+        Quickshell.execDetached([...applyCommand, pendingKey])
+        pendingKey = ""
     }
 
     function flipSwitch() {
@@ -137,6 +152,8 @@ PopupPanel {
         // A question left open is not carried to the next time the panel opens.
         confirming = null
         if (!open) return
+        // Opened again before it finished closing: that pick was taken back.
+        pendingKey = ""
         search.text = ""
         settled = false
         startOnCurrent()

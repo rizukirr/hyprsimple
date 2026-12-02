@@ -44,7 +44,11 @@ PanelWindow {
         to: 0
         duration: Theme.closeAnim
         easing.type: Easing.InCubic
+        onFinished: panel.closed()
     }
+
+    // The close animation has finished and the panel is off screen.
+    signal closed()
 
     // Exclusive focus takes the keyboard at once, but while it is held Hyprland sends every
     // pointer event to this window, the bar included. So it is held briefly, then relaxed.
