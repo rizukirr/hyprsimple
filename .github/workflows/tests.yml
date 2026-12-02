@@ -371,6 +371,9 @@ jobs:
       - name: battery-limit-test
         run: bash test/battery-limit-test.sh
 
+      - name: perf-footprint-test
+        run: bash test/perf-footprint-test.sh
+
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
       - name: suite-hygiene-test
