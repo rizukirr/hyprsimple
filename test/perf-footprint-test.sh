@@ -56,6 +56,25 @@ check "capslock-notify.sh ran until it was stopped" "$?" "124"
 check "and started no sleep while it waited" \
   "$(wc -l <"$TMP/sleep-calls" 2>/dev/null || echo 0)" "0"
 
+# battery-monitor.sh runs every 30 seconds. One run at a steady 80% on battery
+# does nothing but read, so the upower calls counted here are its whole cost.
+cat >"$STUB/upower" <<EOF
+#!/bin/bash
+echo "\$1" >>"$TMP/upower-calls"
+[[ \$1 == -e ]] && { echo /org/freedesktop/UPower/devices/battery_BAT0; exit 0; }
+echo "    state:               discharging"
+echo "    percentage:          80%"
+EOF
+printf '#!/bin/bash\nexit 0\n' >"$STUB/brightnessctl"
+printf '#!/bin/bash\nexit 0\n' >"$STUB/powerprofilesctl"
+chmod +x "$STUB/upower" "$STUB/brightnessctl" "$STUB/powerprofilesctl"
+HOME="$home" PATH="$STUB:$PATH" HYPRSIMPLE_BATTERY_FLAG="$TMP/flag" HYPRSIMPLE_BRIGHTNESS_FILE="$TMP/brightness" HYPRSIMPLE_PROFILE_FILE="$TMP/profile" bash "$BIN/battery-monitor.sh" >/dev/null 2>&1
+check "a quiet battery-monitor run exits 0" "$?" "0"
+check "and calls upower at most twice" \
+  "$([[ $(wc -l <"$TMP/upower-calls") -le 2 ]] && echo yes || echo no)" "yes"
+check "and changes nothing" \
+  "$([[ -e $TMP/flag || -e $TMP/brightness || -e $TMP/profile ]] && echo changed || echo none)" "none"
+
 if ((failures > 0)); then
   printf '\n%s check(s) failed\n' "$failures" >&2
   exit 1
