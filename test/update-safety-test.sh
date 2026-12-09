@@ -40,6 +40,7 @@ cat >"$STUB/pgrep" <<'EOF'
 exit 1
 EOF
 printf '#!/bin/bash\nexit 0\n' >"$STUB/hyprctl"
+printf '#!/bin/bash\nexit 0\n' >"$STUB/qs"
 printf '#!/bin/bash\n"$@"\n' >"$STUB/sudo"
 cat >"$STUB/snapper" <<'EOF'
 #!/bin/bash

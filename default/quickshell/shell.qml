@@ -122,6 +122,12 @@ ShellRoot {
             idleWatch.check()
         }
 
+        // Re-runs the update check on every bar. hyprsimple-update.sh calls it
+        // at the end of a run, which may not have restarted the bar.
+        function checkUpdate(): void {
+            for (const bar of bars.instances) bar.checkUpdate()
+        }
+
         // Hides the bars, or shows them again.
         function toggleVisible(): void {
             root.barsHidden = !root.barsHidden

@@ -113,6 +113,7 @@ check "and prints nothing on stdout" "$(out)" ""
 BAR="$REPO/default/quickshell/bar/Bar.qml"
 check "the bar runs the check" "$(grep -c '"/.local/bin/hyprsimple-update.sh", "--check"' "$BAR")" "1"
 check "the bar opens ghostty to update" "$(grep -c 'execDetached(\["ghostty", "-e"' "$BAR")" "1"
+check "the update script can make the bar check again" "$(grep -c "function checkUpdate()" "$BAR" "$REPO/default/quickshell/shell.qml" | grep -c ":1$")" "2"
 check "the update icon exists" "$(grep -c 'update: "system_update_alt"' "$REPO/default/quickshell/theme/Theme.qml")" "1"
 
 if ((failures > 0)); then

@@ -617,6 +617,9 @@ fi
 
 if pgrep -x Hyprland >/dev/null; then
   hyprctl reload >/dev/null || true
+  # The bar checks for updates every six hours and keeps its last answer, so
+  # without this the icon that offered this update stays lit after it.
+  timeout 2 qs -p "$HYPRSIMPLE_PATH/default/quickshell" ipc call bar checkUpdate >/dev/null 2>&1 || true
 fi
 
 # ---- Your hooks --------------------------------------------------------------

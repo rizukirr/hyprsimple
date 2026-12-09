@@ -28,7 +28,7 @@ must_be_fixture() {
 # reload block is skipped rather than half executed.
 STUB="$TMP/stub"
 mkdir -p "$STUB"
-for c in pgrep hyprctl pacman yay sudo systemctl; do
+for c in pgrep hyprctl pacman yay sudo systemctl qs; do
   printf '#!/bin/sh\nexit 1\n' >"$STUB/$c"
   chmod +x "$STUB/$c"
 done

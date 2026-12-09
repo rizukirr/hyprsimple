@@ -38,7 +38,8 @@ STUB="$TMP/stub"
 mkdir -p "$STUB"
 printf '#!/bin/bash\nexit 1\n' >"$STUB/pgrep"
 printf '#!/bin/bash\nexit 0\n' >"$STUB/hyprctl"
-chmod +x "$STUB/pgrep" "$STUB/hyprctl"
+printf '#!/bin/bash\nexit 0\n' >"$STUB/qs"
+chmod +x "$STUB/pgrep" "$STUB/hyprctl" "$STUB/qs"
 
 FAKE_HOME="$TMP/home"
 must_be_fixture "$FAKE_HOME"
@@ -318,6 +319,22 @@ check "and it sets both halves of git's low speed check" \
   "$(update_code | grep -c 'http.lowSpeedLimit')" "1"
 check "and the time half too" \
   "$(update_code | grep -c 'http.lowSpeedTime')" "1"
+
+# --- the bar re-checks once an update has run ---------------------------------
+# Under Hyprland, every run tells the bar to ask again, so an icon lit before
+# the update goes out with it. qs is stubbed to a log, never the real bar.
+BAR_STUB="$TMP/bar-stub"
+mkdir -p "$BAR_STUB"
+printf '#!/bin/bash\nexit 0\n' >"$BAR_STUB/pgrep"
+printf '#!/bin/bash\nexit 0\n' >"$BAR_STUB/hyprctl"
+printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s"\n' "$TMP/qs.log" >"$BAR_STUB/qs"
+chmod +x "$BAR_STUB/pgrep" "$BAR_STUB/hyprctl" "$BAR_STUB/qs"
+: >"$TMP/qs.log"
+HOME="$FAKE_HOME" HYPRSIMPLE_PATH="$INSTALL" PATH="$BAR_STUB:$PATH" \
+  bash "$UPDATE" >"$TMP/out" 2>&1
+check "an update under Hyprland exits 0" "$?" 0
+check "and asks the bar to check for updates again" \
+  "$(cat "$TMP/qs.log")" "-p $INSTALL/default/quickshell ipc call bar checkUpdate"
 
 if ((failures > 0)); then
   printf '\n%d check(s) failed\n' "$failures" >&2

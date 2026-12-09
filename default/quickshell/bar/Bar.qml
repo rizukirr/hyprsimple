@@ -55,6 +55,12 @@ PanelWindow {
         }
     }
 
+    // Asks again now. hyprsimple-update calls it through shell.qml once it has
+    // run, so the icon does not outlive the update it offered.
+    function checkUpdate() {
+        updateCheck.running = true
+    }
+
     // A minute after the bar starts, then every six hours.
     Timer {
         interval: 60 * 1000
