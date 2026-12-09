@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Install offscreen runtime in the disposable container
         run: pacman -Syu --noconfirm quickshell jq
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: plugin-loader-test
         run: bash test/plugin-loader-test.sh
       - name: bar-restart-real-qs-test
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Fetch the exact historical updater used by the first-update regression.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Lua and ImageMagick
         run: |
