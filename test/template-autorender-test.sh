@@ -25,7 +25,7 @@ must_be_fixture() {
 
 STUB="$TMP/stub"
 mkdir -p "$STUB"
-for c in pgrep hyprctl pacman yay sudo systemctl git; do
+for c in pgrep hyprctl pacman yay sudo systemctl git qs; do
   printf '#!/bin/sh\nexit 1\n' >"$STUB/$c"
   chmod +x "$STUB/$c"
 done
