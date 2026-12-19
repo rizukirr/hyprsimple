@@ -56,7 +56,17 @@ case "$*" in
     polls=$((polls + 1)); printf '%s' "$polls" >"$STATE/polls"
     if (( polls > ${CLOSES_NEEDED:-1} )); then printf '[]\n'; else printf '[{"address":"0x1"}]\n'; fi
     ;;
-  "dispatch closewindow"*) : >"$STATE/closed" ;;
+  dispatch*)
+    # Hyprland 0.57 evaluates the argument as Lua, so the old
+    # `closewindow address:0x1` is a syntax error that closes nothing.
+    if [[ $# -eq 2 && $2 =~ ^hl\.dsp\.window\.close\(\{\ window\ =\ \"address:(0x[0-9a-f]+)\"\ \}\)$ ]]; then
+      printf 'closed %s\n' "${BASH_REMATCH[1]}" >>"$CALL_LOG"
+      : >"$STATE/closed"
+    else
+      echo "error: invalid Lua dispatch: ${*:2}" >&2
+      exit 1
+    fi
+    ;;
 esac
 STUBEOF
 cat >"$STUB/uwsm" <<'STUBEOF'
@@ -84,9 +94,10 @@ run_logout() {
 # --- the order the comment always promised ----------------------------------
 
 run_logout 1
-close_line=$(grep -n 'dispatch closewindow' "$LOG" | head -1 | cut -d: -f1)
+close_line=$(grep -n '^closed ' "$LOG" | head -1 | cut -d: -f1)
 stop_line=$(grep -n '^uwsm stop' "$LOG" | head -1 | cut -d: -f1)
-check "every window is closed" "$(grep -c 'dispatch closewindow' "$LOG")" "2"
+check "every window is closed" \
+  "$(grep '^closed ' "$LOG" | sort | tr '\n' ' ')" "closed 0x1 closed 0x2 "
 check "and the session is stopped" "$(grep -c '^uwsm stop' "$LOG")" "1"
 if [[ -n $close_line && -n $stop_line ]] && (( close_line < stop_line )); then
   pass "and the stop comes after the closes, not before them"
@@ -121,6 +132,19 @@ fi
 check "the session is stopped anyway" "$(grep -c '^uwsm stop' "$LOG")" "1"
 check "and the user is told why" "$(grep -c 'did not close in time' "$LOG")" "1"
 
+# --- the stub refuses what Hyprland refuses ----------------------------------
+#
+# The stub once took the pre-Lua words, so this suite passed while a real
+# logout closed nothing.
+rm -rf "${TMP:?}/state"; mkdir -p "$TMP/state"
+if CALL_LOG="$LOG" STATE="$TMP/state" "$STUB/hyprctl" dispatch closewindow address:0x1 2>/dev/null; then
+  fail "the stub accepts the old closewindow syntax"
+else
+  pass "the stub rejects the old closewindow syntax"
+fi
+check "and the old syntax closes nothing" \
+  "$([[ -e $TMP/state/closed ]] && echo closed || echo open)" "open"
+
 # --- an IPC that does not answer ---------------------------------------------
 #
 # The count came from
@@ -142,7 +166,6 @@ case "$*" in
     echo "Couldn't connect to the socket. (3)" >&2
     exit 3
     ;;
-  "dispatch closewindow"*) : >"$STATE/closed" ;;
 esac
 STUBEOF
 chmod +x "$STUB/hyprctl"

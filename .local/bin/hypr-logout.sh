@@ -44,7 +44,8 @@ window_count() {
 
 hyprctl clients -j 2>/dev/null | jq -r '.[].address' 2>/dev/null | while read -r addr; do
   [[ -n $addr ]] || continue
-  hyprctl dispatch closewindow "address:$addr" >/dev/null 2>&1
+  # Hyprland evaluates the argument as Lua, so it is one quoted expression.
+  hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null 2>&1
 done
 
 waited=0
