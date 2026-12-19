@@ -57,7 +57,7 @@ for pair in "hypridle.conf:hypridle" "xdph.conf:xdph" "hyprlock.conf:hyprlock"; 
   fi
 done
 
-# ---- the hypridle fragments concatenate back to the pre-split file ------
+# ---- the hypridle fragments differ from the pre-split file only by name --
 
 concat="$TMP/concat-hypridle.conf"
 cat "$REPO/default/hypr/hypridle/10-general.conf" \
@@ -67,11 +67,44 @@ cat "$REPO/default/hypr/hypridle/10-general.conf" \
   "$REPO/default/hypr/hypridle/50-suspend.conf" \
   >"$concat"
 
-if cmp -s "$concat" "$PRESPLIT_HYPRIDLE"; then
-  pass "the hypridle fragments concatenate to the pre-split hypridle.conf"
+# The dpms lines are the named difference. The fixture keeps the old words,
+# because the split migration recognises those exact bytes.
+read -r -d '' hypridle_expected <<'EXPECTED'
+<     after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
+>     after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'  # to avoid having to press a key twice to turn on the display.
+<     on-timeout = hyprctl dispatch dpms off        # screen off when timeout has passed
+<     on-resume = hyprctl dispatch dpms on          # screen on when activity is detected after timeout has fired.
+>     on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "off" })'  # screen off when timeout has passed
+>     on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'    # screen on when activity is detected after timeout has fired.
+EXPECTED
+
+check "the hypridle fragments differ from the pre-split hypridle.conf only where intended" \
+  "$(diff "$PRESPLIT_HYPRIDLE" "$concat" | grep -E '^[<>]')" "$hypridle_expected"
+
+# ---- the screen commands are ones Hyprland accepts ----------------------
+#
+# Hyprland 0.57 evaluates the dispatch argument as Lua, so `dpms off` is a
+# syntax error that leaves the screen on.
+cat >"$STUB_BIN/hyprctl" <<'STUBEOF'
+#!/bin/bash
+if [[ $# -eq 2 && $1 == dispatch && $2 =~ ^hl\.dsp\.dpms\(\{\ action\ =\ \"(on|off)\"\ \}\)$ ]]; then
+  printf '%s\n' "${BASH_REMATCH[1]}"
 else
-  fail "the hypridle fragments concatenate to the pre-split hypridle.conf"
+  echo "error: invalid Lua dispatch: ${*:2}" >&2
+  exit 1
 fi
+STUBEOF
+chmod +x "$STUB_BIN/hyprctl"
+
+# Runs one command from a shipped fragment the way hypridle does, through sh.
+run_idle_cmd() {
+  sh -c "$(sed -nE "s/^ *$2 = ([^#]*[^# ]) *(#.*)?\$/\1/p" "$REPO/default/hypr/hypridle/$1")" 2>&1
+}
+check "the screen turns off when idle" "$(run_idle_cmd 40-dpms.conf on-timeout)" "off"
+check "and back on at the first activity" "$(run_idle_cmd 40-dpms.conf on-resume)" "on"
+check "and on after sleep" "$(run_idle_cmd 10-general.conf after_sleep_cmd)" "on"
+check "the stub rejects the old dpms syntax" \
+  "$(hyprctl dispatch dpms off 2>/dev/null || echo rejected)" "rejected"
 
 # ---- hyprlock.conf and xdph.conf are unchanged by the split --------------
 
