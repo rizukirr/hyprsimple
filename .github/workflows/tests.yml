@@ -263,6 +263,9 @@ jobs:
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh
 
+      - name: fastfetch-light-logo-test
+        run: bash test/fastfetch-light-logo-test.sh
+
       - name: keybinding-viewer-test
         run: bash test/keybinding-viewer-test.sh
 

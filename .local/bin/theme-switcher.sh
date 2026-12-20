@@ -122,6 +122,39 @@ fi
 
 gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_NAME"
 
+# Fastfetch mascot polarity: switch ~/.config/fastfetch/Hypri.png between the
+# dark and light shipped variants only when the user has not replaced it with
+# their own image or custom symlink.
+sync_fastfetch_logo() {
+  local repo="${HYPRSIMPLE_PATH:-$HOME/.local/share/hyprsimple}"
+  local dark_logo="$repo/.config/fastfetch/Hypri.png"
+  local light_logo="$repo/.config/fastfetch/Hypri-light.png"
+  local user_logo="$HOME/.config/fastfetch/Hypri.png"
+  local target managed=false link_target
+
+  [[ -f $dark_logo && -f $light_logo ]] || return 0
+  [[ -e $user_logo || -L $user_logo ]] || return 0
+
+  if [[ -L $user_logo ]]; then
+    link_target=$(readlink "$user_logo" 2>/dev/null || true)
+    [[ $link_target == "$dark_logo" || $link_target == "$light_logo" ]] && managed=true
+  elif [[ -f $user_logo ]]; then
+    if cmp -s "$user_logo" "$dark_logo" || cmp -s "$user_logo" "$light_logo"; then
+      managed=true
+    fi
+  fi
+
+  [[ $managed == true ]] || return 0
+
+  if [[ -f "$THEME_PATH/light.mode" ]]; then
+    target="$light_logo"
+  else
+    target="$dark_logo"
+  fi
+  ln -sfn "$target" "$user_logo"
+}
+sync_fastfetch_logo
+
 # Update gtk-3.0 and gtk-4.0 settings.ini (some apps read these instead of gsettings)
 #
 # This used to be a mkdir followed by `[[ -f settings.ini ]] && sed`, and
