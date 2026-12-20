@@ -73,6 +73,9 @@ pipewire-audio
 pipewire-pulse
 wireplumber
 alsa-utils
+# Newer Intel laptops have no sound without this firmware, and plain Arch does
+# not install it by itself.
+sof-firmware
 ffmpeg
 swayimg
 
