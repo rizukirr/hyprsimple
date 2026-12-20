@@ -23,7 +23,7 @@ PanelWindow {
     signal opened(var opener)
     onOpenPanelChanged: if (openPanel !== "") opened(bar)
 
-    // A screen recording is running. Set over ipc and checked in shell.qml.
+    // A screen recording is running. See Recorder.qml.
     required property bool recording
 
     function toggle(name) {

@@ -435,9 +435,9 @@ check "and hypridle is watched over the bus, in one place" \
 check "which runs a check only when the name changes hands" \
   "$(grep -c 'NameOwnerChanged.*root.check()' "$BAR_DIR/system/Idle.qml")" "1"
 check "stats, idle and the recorder check are made once, in the shell" \
-  "$(grep -c -E '^ *(Stats|Idle) \{|id: recorderCheck' "$BAR_DIR/shell.qml")" "3"
+  "$(grep -c -E '^ *(Stats|Idle|Recorder) \{' "$BAR_DIR/shell.qml")" "3"
 check "and not once per bar" \
-  "$(grep -c -E '^ *(Stats|Idle) \{|id: recorderCheck' "$BAR_DIR/bar/Bar.qml")" "0"
+  "$(grep -c -E '^ *(Stats|Idle|Recorder) \{' "$BAR_DIR/bar/Bar.qml")" "0"
 
 # With two monitors, each bar had its own open panel and its own launch counts.
 check "one panel at a time across monitors: the shell knows which bar has it" \

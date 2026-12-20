@@ -28,24 +28,8 @@ ShellRoot {
     // The bars are hidden, with the shell still running. Notifications need it running.
     property bool barsHidden: false
 
-    // A screen recording is running, as told over ipc. Whatever told it can be
-    // wrong or never call back: a test once reported a recording that did not exist.
-    // So while it is lit the shell looks for a recorder itself and clears it when there is none.
-    property bool recording: false
-
-    Timer {
-        interval: Theme.recordingPollMs
-        running: root.recording
-        repeat: true
-        onTriggered: recorderCheck.running = true
-    }
-
-    Process {
-        id: recorderCheck
-        command: ["sh", "-c", "pgrep -x wf-recorder >/dev/null || pgrep -x wl-screenrec >/dev/null"]
-        onExited: exitCode => {
-            if (exitCode !== 0) root.recording = false
-        }
+    Recorder {
+        id: recorder
     }
 
     Stats {
@@ -87,7 +71,7 @@ ShellRoot {
         Bar {
             pluginRegistry: externalPlugins
             visible: !root.barsHidden
-            recording: root.recording
+            recording: recorder.active
             stats: systemStats
             idle: idleWatch
             panelOwner: root.panelOwner
@@ -110,10 +94,9 @@ ShellRoot {
 
         // Shows or hides the recording indicator. hyprsimple's screen-record.sh calls it
         // when a recording starts and after it has stopped.
-        // vibekit: the state lives in the running shell, so a bar restarted mid-recording shows nothing until the next call
-        // A bar told true with no recorder running clears itself, see Bar.qml.
+        // The bar also checks for itself, see Recorder.qml.
         function setRecording(active: bool): void {
-            root.recording = active
+            recorder.active = active
         }
 
         // Re-reads whether hypridle runs. toggle-idle.sh calls it, so the keep-awake

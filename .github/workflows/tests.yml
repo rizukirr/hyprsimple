@@ -17,6 +17,8 @@ jobs:
         run: bash test/plugin-loader-test.sh
       - name: bar-restart-real-qs-test
         run: bash test/bar-restart-real-qs-test.sh
+      - name: recording-indicator-real-qs-test
+        run: bash test/recording-indicator-real-qs-test.sh
 
   suites:
     runs-on: ubuntu-latest
