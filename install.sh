@@ -1201,6 +1201,11 @@ echo ""
 echo "Log saved to $INSTALL_LOG"
 echo ""
 
+# A warning rather than a failed install, as with the network below.
+echo -e "${YELLOW}Setting the Wi-Fi country...${NC}"
+"$HOME/.local/bin/hyprsimple-wifi-country.sh" || true
+echo ""
+
 # Last, after everything that needs the network. The bar's network panel talks
 # to NetworkManager, and a machine that came with iwd by itself is moved over
 # here: its saved networks are copied, and the move is undone if the network

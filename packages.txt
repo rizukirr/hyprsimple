@@ -59,6 +59,9 @@ kvantum
 dnsmasq
 iptables
 iw
+# The rules each country has for Wi-Fi. hyprsimple-wifi-country.sh picks the
+# country from the timezone.
+wireless-regdb
 ufw
 
 # Applications

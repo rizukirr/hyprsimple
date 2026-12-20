@@ -350,6 +350,9 @@ jobs:
       - name: power-key-test
         run: bash test/power-key-test.sh
 
+      - name: wifi-country-test
+        run: bash test/wifi-country-test.sh
+
       - name: session-entry-test
         run: bash test/session-entry-test.sh
 
