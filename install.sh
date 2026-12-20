@@ -331,6 +331,28 @@ set_env_block() {
   mv -f "$tmp" "$file"
 }
 
+# Hyprland's automatic scale gives a 14 or 15.6 inch 1080p laptop 1.5, which
+# leaves the room of a 1280x720 screen. A built-in panel of 1200 lines or fewer
+# gets a rule of its own at 1, and every other display stays automatic. The
+# first mode the kernel lists is the panel's own.
+keep_small_panels_unscaled() {
+  local modes mode height output file="$HOME/.config/hypr/monitors.lua"
+  for modes in "${HYPRSIMPLE_DRM_DIR:-/sys/class/drm}"/card*-eDP-*/modes; do
+    mode=$(head -n 1 "$modes" 2>/dev/null) || continue
+    [[ $mode =~ ^[0-9]+x([0-9]+) ]] || continue
+    height=${BASH_REMATCH[1]}
+    ((height <= 1200)) || continue
+    output=$(basename "$(dirname "$modes")")
+    output="eDP-${output##*-eDP-}"
+    grep -q "^hl.monitor({ output = \"$output\"" "$file" && continue
+    # Under the automatic rule, the one uncommented line that sets a scale.
+    sed -i "/^hl\.monitor({ output = \"\",/a\\
+-- Added by the installer, for this $mode laptop screen:\\
+hl.monitor({ output = \"$output\", mode = \"preferred\", position = \"auto\", scale = 1 })" "$file"
+    echo -e "${GREEN:-}Laptop screen $output ($mode) set to scale 1${NC:-}"
+  done
+}
+
 detect_and_install_nvidia() {
   echo -e "${YELLOW}Detecting NVIDIA GPU...${NC}"
 
@@ -1034,6 +1056,7 @@ fi
 echo ""
 echo -e "${YELLOW}Running hardware detection...${NC}"
 
+keep_small_panels_unscaled || true
 detect_and_install_nvidia || true
 detect_and_install_vulkan || true
 detect_and_install_intel_video || true
