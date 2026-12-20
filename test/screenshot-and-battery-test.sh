@@ -479,6 +479,57 @@ check "and dims to the same level the battery monitor does, which is why they co
 check "and that level was really read out of both files" \
   "$([[ -n $idle_level && -n $monitor_level ]] && echo yes || echo no)" "yes"
 
+# --- two batteries -----------------------------------------------------------
+#
+# UPower lists each battery, and combines them in its display device. The stub
+# answers per path as the real tool does: one path per call, and an empty
+# device with no state for a path it does not know.
+two_batteries() {  # combined-percent state [kind]
+  cat >"$STUB/upower" <<STUBEOF
+#!/bin/bash
+devices=/org/freedesktop/UPower/devices
+device() {
+  printf '  power supply:         yes\n  %s\n    present:             yes\n' "\$1"
+  printf '    state:               %s\n    percentage:          %s%%\n' "\$2" "\$3"
+}
+case "\$1 \${2:-}" in
+  "-e ") printf '%s\n' "\$devices/battery_BAT0" "\$devices/battery_BAT1" "\$devices/DisplayDevice" ;;
+  "-i \$devices/battery_BAT0") device battery "$2" 4 ;;
+  "-i \$devices/battery_BAT1") device battery "$2" 90 ;;
+  "-i \$devices/DisplayDevice") device "${3:-battery}" "$2" "$1" ;;
+  *) printf '  native-path:          (null)\n  unknown\n    percentage:          0%% (should be ignored)\n' ;;
+esac
+STUBEOF
+  chmod +x "$STUB/upower"
+  LEVEL_FILE="$LEVEL" HYPRSIMPLE_BRIGHTNESS_FILE="$BF" \
+    HYPRSIMPLE_BATTERY_FLAG="$FLAG" HYPRSIMPLE_PROFILE_FILE="$PF" \
+    NOTIFY_LOG="$NLOG" BRIGHT_LOG="$BLOG" PATH="$STUB:$PATH" \
+    bash "$BIN/battery-monitor.sh" >/dev/null 2>&1
+}
+fresh_battery() {
+  rm -f "$FLAG" "$BF" "$PF"; : >"$NLOG"; : >"$BLOG"
+  printf '80' >"$LEVEL"; printf 'balanced\n' >"$PROFILE"
+}
+
+fresh_battery
+two_batteries 47 discharging
+check "one empty battery of two is no low battery" "$(level)" "80"
+check "and nothing is said about it" "$(wc -l <"$NLOG" | tr -d ' ')" "0"
+
+two_batteries 9 discharging
+check "two batteries low together dim the screen" "$(level)" "5"
+check "and switch to power saver" "$(cat "$PROFILE")" "power-saver"
+check "and the warning carries the combined charge" "$(grep -c 'Battery at 9%' "$NLOG")" "1"
+
+two_batteries 12 charging
+check "charging two batteries puts the brightness back" "$(level)" "80"
+check "and the power profile" "$(cat "$PROFILE")" "balanced"
+
+# On a desktop UPower builds the display device from a UPS.
+fresh_battery
+two_batteries 9 discharging ups
+check "a UPS is not a laptop battery" "$(level)/$(wc -l <"$NLOG" | tr -d ' ')" "80/0"
+
 # Restore the plain stubs for anything after this point.
 cat >"$STUB/brightnessctl" <<'STUBEOF'
 #!/bin/bash

@@ -27,9 +27,14 @@ LOW_BATTERY_PROFILE=power-saver
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hyprsimple"
 PROFILE_FILE="${HYPRSIMPLE_PROFILE_FILE:-$STATE_DIR/battery-profile-before-low}"
 
-# Read once and used for both fields. This runs every 30 seconds, and asking
-# UPower separately for each field started four upower processes a run.
-BATTERY_INFO=$(upower -i "$(upower -e | grep 'BAT')")
+# UPower's display device combines every battery, and is what the bar shows. A
+# laptop with two batteries is low when both are, not when the first is empty.
+#
+# Read once and used for both fields, because this runs every 30 seconds.
+BATTERY_INFO=$(upower -i /org/freedesktop/UPower/devices/DisplayDevice)
+
+# On a desktop the display device can be a UPS, which this does not handle.
+grep -qx '  ups' <<<"$BATTERY_INFO" && exit 0
 
 get_battery_percentage() {
   awk -F: '/percentage/ {
