@@ -18,10 +18,10 @@
 - Create: `.config/fastfetch/Hypri-light.png`
 - Modify: `test/config-ownership-test.sh:40-48`
 
-- [ ] Step 1: Copy `/home/rizukirr/Projects/Designs/hyprsimple-brand-exports/Hypri-light.png` to `.config/fastfetch/Hypri-light.png`.
-- [ ] Step 2: Update `test/config-ownership-test.sh` line 46 to replace `! -path '*/fastfetch/Hypri.png'` with `! -path '*/fastfetch/Hypri*.png'` so both shipped fastfetch mascot PNGs are excluded from the config-header scan.
-- [ ] Step 3: Run `bash test/config-ownership-test.sh && bash test/fastfetch-logo-test.sh`.
-- [ ] Step 4: Commit `.config/fastfetch/Hypri-light.png` and `test/config-ownership-test.sh` with message `fastfetch: ship light-theme Hypri mascot`.
+- [x] Step 1: Copy `/home/rizukirr/Projects/Designs/hyprsimple-brand-exports/Hypri-light.png` to `.config/fastfetch/Hypri-light.png`.
+- [x] Step 2: Update `test/config-ownership-test.sh` line 46 to replace `! -path '*/fastfetch/Hypri.png'` with `! -path '*/fastfetch/Hypri*.png'` so both shipped fastfetch mascot PNGs are excluded from the config-header scan.
+- [x] Step 3: Run `bash test/config-ownership-test.sh && bash test/fastfetch-logo-test.sh`.
+- [x] Step 4: Commit `.config/fastfetch/Hypri-light.png` and `test/config-ownership-test.sh` with message `fastfetch: ship light-theme Hypri mascot`.
 
 ### Task 2: Switch fastfetch logo on light and dark themes in `theme-switcher.sh` → verify: `shellcheck .local/bin/theme-switcher.sh` exits 0
 
