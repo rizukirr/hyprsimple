@@ -30,7 +30,7 @@
 **Files:**
 - Modify: `.local/bin/theme-switcher.sh:114-130`
 
-- [ ] Step 1: In `.local/bin/theme-switcher.sh`, right after the `light.mode` GTK block (lines 114-121), add a guarded `sync_fastfetch_logo` helper and call it:
+- [x] Step 1: In `.local/bin/theme-switcher.sh`, right after the `light.mode` GTK block (lines 114-121), add a guarded `sync_fastfetch_logo` helper and call it:
 ```bash
 # Fastfetch mascot polarity: switch ~/.config/fastfetch/Hypri.png between the
 # dark and light shipped variants only when the user has not replaced it with
@@ -65,8 +65,8 @@ sync_fastfetch_logo() {
 }
 sync_fastfetch_logo
 ```
-- [ ] Step 2: Run `shellcheck .local/bin/theme-switcher.sh`.
-- [ ] Step 3: Commit `.local/bin/theme-switcher.sh` with message `theme-switcher: use Hypri-light for fastfetch on light themes`.
+- [x] Step 2: Run `shellcheck .local/bin/theme-switcher.sh`.
+- [x] Step 3: Commit `.local/bin/theme-switcher.sh` with message `theme-switcher: use Hypri-light for fastfetch on light themes`.
 
 ### Task 3: Add update migration, test suite, and CI entry → verify: `bash test/fastfetch-light-logo-test.sh`, `bash test/migration-naming-test.sh`, `bash test/suite-hygiene-test.sh`, `shellcheck test/fastfetch-light-logo-test.sh`, and `shellcheck -s bash` on the new migration all exit 0
 
