@@ -613,6 +613,10 @@ if [[ -n $PREV_COMMIT ]] &&
   fi
 fi
 
+# ---- Idle, when its config changed -----------------------------------------
+
+"$HOME/.local/bin/hyprsimple-restart-idle.sh" || true
+
 # ---- Reload --------------------------------------------------------------
 
 if pgrep -x Hyprland >/dev/null; then

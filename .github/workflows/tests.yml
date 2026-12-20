@@ -368,6 +368,9 @@ jobs:
       - name: hotspot-removal-test
         run: bash test/hotspot-removal-test.sh
 
+      - name: restart-idle-test
+        run: bash test/restart-idle-test.sh
+
       - name: panel-scale-test
         run: bash test/panel-scale-test.sh
 
