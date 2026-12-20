@@ -347,6 +347,9 @@ jobs:
       - name: keyring-test
         run: bash test/keyring-test.sh
 
+      - name: power-key-test
+        run: bash test/power-key-test.sh
+
       - name: session-entry-test
         run: bash test/session-entry-test.sh
 

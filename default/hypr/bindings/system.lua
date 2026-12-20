@@ -4,6 +4,11 @@ local home = os.getenv("HOME")
 hl.bind("SUPER + X",         hl.dsp.exec_cmd(home .. "/.local/bin/hypr-logout.sh"),             { description = "Logout" })
 hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("hyprlock"),                                       { description = "Lock Screen" })
 hl.bind("SUPER + ESCAPE",    hl.dsp.exec_cmd(vars.powermenu),                                   { description = "Power Menu" })
+-- Only while power-key.sh holds the key. Where it does not, logind or another
+-- program acts on the key, and a menu on top of that would be wrong. It works
+-- while a virtual machine has the keyboard, and not on the lock screen, which
+-- would hide the menu.
+hl.bind("XF86PowerOff",      hl.dsp.exec_cmd(home .. "/.local/bin/power-key.sh held && " .. vars.powermenu), { description = "Power Menu", dont_inhibit = true })
 hl.bind("CTRL + ESCAPE",     hl.dsp.exec_cmd(home .. "/.local/bin/hyprsimple-restart-bar.sh --toggle"), { description = "Toggle Bar" })
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-monitor-mirror.sh"),   { description = "Toggle Monitor Mirror" })
 -- Fires on closing and on opening, and the script reads which one it was. It has

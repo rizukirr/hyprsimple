@@ -254,15 +254,29 @@ check("at an automatic scale", rules[1].scale, "auto")
 
 -- ---- the lid switch, and which displays are mirrored when they appear ----
 stub_hl()
-local binds = {}
-hl.bind = function(key, _, options)
+local binds, commands = {}, {}
+hl.dsp.exec_cmd = function(command)
+	return command
+end
+hl.bind = function(key, command, options)
 	binds[key] = options or {}
+	commands[key] = command
 end
 package.loaded["default.hypr.bindings.system"] = nil
 require("default.hypr.bindings.system")
 local lid = binds["switch:Lid Switch"] or {}
 check("the lid switch works on the lock screen", lid.locked, true)
 check("and while a window inhibits shortcuts", lid.dont_inhibit, true)
+
+-- The same command as SUPER + ESCAPE, but only while hyprsimple holds the key.
+local power = binds["XF86PowerOff"] or {}
+check(
+	"the power key opens the power menu while hyprsimple holds it",
+	commands["XF86PowerOff"],
+	(os.getenv("HOME") or "") .. "/.local/bin/power-key.sh held && " .. commands["SUPER + ESCAPE"]
+)
+check("not on the lock screen, which would hide the menu", power.locked, nil)
+check("and while a window inhibits shortcuts", power.dont_inhibit, true)
 
 stub_hl()
 local handlers, ran = {}, {}
@@ -278,6 +292,18 @@ handlers["monitor.added"]({ name = "eDP-1" })
 check("the laptop screen coming on mirrors nothing", #ran, 0)
 handlers["monitor.added"]({ name = "HDMI-A-1" })
 check("an external display is mirrored", (ran[1] or ""):match("toggle%-monitor%-mirror%.sh (.*)"), "on quiet")
+
+for _, event in ipairs({ "hyprland.start", "config.reloaded" }) do
+	ran = {}
+	handlers[event]()
+	local holds = 0
+	for _, command in ipairs(ran) do
+		if command:match("/power%-key%.sh hold$") then
+			holds = holds + 1
+		end
+	end
+	check("the power key is held on " .. event, holds, 1)
+end
 
 -- A default module must never depend on a user file.
 local f = assert(io.open(repo .. "/default/hypr/bindings.lua"))

@@ -11,7 +11,14 @@ local vars = require("default.hypr.vars")
 -- It runs as hyprsunset.service now, the unit its own package ships, with a
 -- hyprsimple drop-in raising Restart to always. install.sh enables it.
 
+-- Keeps logind from shutting the machine down on the power key, so the binding
+-- in bindings/system.lua can open the power menu. Run on a reload as well, which
+-- is how an update reaches a session that is already running. It does nothing
+-- when the key is held already.
+local power_key_hold = os.getenv("HOME") .. "/.local/bin/power-key.sh hold"
+
 hl.on("hyprland.start", function()
+  hl.exec_cmd(power_key_hold)
   local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
   local imports = vars.bar .. (os.getenv("QML_IMPORT_PATH") and (":" .. os.getenv("QML_IMPORT_PATH")) or "")
   hl.exec_cmd("env " .. quote("QML_IMPORT_PATH=" .. imports) .. " uwsm app -- qs -p " .. quote(vars.bar))
@@ -62,6 +69,7 @@ end)
 -- would overwrite anything set earlier.
 hl.on("config.reloaded", function()
   hl.exec_cmd(mirror_script .. " restore")
+  hl.exec_cmd(power_key_hold)
 end)
 
 -- And when the external display goes, the request to mirror it goes with it,
