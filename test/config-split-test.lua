@@ -143,6 +143,40 @@ check("xdg check off for the Hyprsimple entry", misc_under("Hyprland:Hyprsimple"
 check("xdg check on for the stock entry", misc_under("Hyprland").disable_xdg_env_checks, false)
 check("xdg check on with no desktop set", misc_under(nil).disable_xdg_env_checks, false)
 
+-- ---- media keys work on the lock screen, and only levels repeat ----------
+-- A repeating mute or play key would flip back and forth while held.
+local repeats = {
+	XF86AudioRaiseVolume = true,
+	XF86AudioLowerVolume = true,
+	XF86MonBrightnessUp = true,
+	XF86MonBrightnessDown = true,
+}
+stub_hl()
+local media = {}
+hl.bind = function(key, _, options)
+	media[key] = options or {}
+end
+package.loaded["default.hypr.bindings.media"] = nil
+require("default.hypr.bindings.media")
+for _, key in ipairs({
+	"XF86AudioRaiseVolume",
+	"XF86AudioLowerVolume",
+	"XF86AudioMicMute",
+	"XF86AudioMute",
+	"XF86AudioPlay",
+	"XF86AudioPause",
+	"XF86AudioNext",
+	"XF86AudioPrev",
+	"XF86MonBrightnessUp",
+	"XF86MonBrightnessDown",
+	"XF86KbdBrightnessUp",
+	"XF86KbdBrightnessDown",
+}) do
+	local options = media[key] or {}
+	check(key .. " works on the lock screen", options.locked, true)
+	check(key .. (repeats[key] and " repeats" or " does not repeat") .. " while held", options.repeating, repeats[key])
+end
+
 -- A default module must never depend on a user file.
 local f = assert(io.open(repo .. "/default/hypr/bindings.lua"))
 local body = f:read("a")
