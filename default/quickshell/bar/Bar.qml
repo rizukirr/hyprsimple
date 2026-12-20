@@ -77,6 +77,11 @@ PanelWindow {
         anchors { left: parent.left; leftMargin: Theme.barInset; verticalCenter: parent.verticalCenter }
         spacing: Theme.sm
 
+        LauncherButton {
+            active: bar.openPanel === "launcher"
+            onClicked: bar.toggle("launcher")
+        }
+
         Workspaces {
             monitor: Hyprland.monitorFor(bar.screen)
         }
