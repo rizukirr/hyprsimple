@@ -12,8 +12,8 @@
 -- Pointing the first rule at a file that is not there is what stops the third
 -- rule from being reached.
 --
--- Nothing binds a compose key either: input.lua leaves kb_options empty, so no
--- key produces Multi_key. Someone who wants compose sequences writes
+-- Nothing binds a compose key either: input.lua puts at most a layout switch
+-- key in kb_options, so no key produces Multi_key. Someone who wants compose sequences writes
 -- ~/.XCompose and sets kb_options, and both work without this line.
 
 hl.config({

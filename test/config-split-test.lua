@@ -177,6 +177,70 @@ for _, key in ipairs({
 	check(key .. (repeats[key] and " repeats" or " does not repeat") .. " while held", options.repeating, repeats[key])
 end
 
+-- ---- the keyboard layout comes from /etc/vconsole.conf -------------------
+-- Both files the module reads are replaced, so neither the machine's own
+-- layout nor its user config reaches the result.
+local function keyboard_for(vconsole, user_input)
+	local files = {
+		["/etc/vconsole.conf"] = vconsole,
+		[(os.getenv("HOME") or "") .. "/.config/hypr/input.lua"] = user_input,
+	}
+	stub_hl()
+	local input = {}
+	hl.config = function(t)
+		input = t.input or input
+	end
+	local real_open = io.open
+	io.open = function(path)
+		if not files[path] then
+			return nil, path .. ": No such file or directory"
+		end
+		local f = assert(io.tmpfile())
+		f:write(files[path])
+		f:seek("set")
+		return f
+	end
+	package.loaded["default.hypr.input"] = nil
+	local loaded, err = pcall(require, "default.hypr.input")
+	io.open = real_open
+	if not loaded then
+		return tostring(err)
+	end
+	return ("%s|%s|%s"):format(input.kb_layout, input.kb_variant, input.kb_options)
+end
+
+for _, case in ipairs({
+	-- name, /etc/vconsole.conf, layout|variant|options
+	{ "no vconsole.conf", nil, "us||" },
+	{ "a console keymap alone", "KEYMAP=de-latin1\n", "us||" },
+	{ "an empty layout", "XKBLAYOUT=\n", "us||" },
+	{ "a commented layout", "#XKBLAYOUT=de\n", "us||" },
+	{ "a layout that is not a layout name", 'XKBLAYOUT=de"})os.exit()\n', "us||" },
+	{ "a layout", "KEYMAP=de\nXKBLAYOUT=de\nXKBMODEL=pc105\n", "de||" },
+	{ "a layout and variant", "XKBLAYOUT=us\nXKBVARIANT=intl", "us|intl|" },
+	{ "quoted values", "XKBLAYOUT=\"ch\"\nXKBVARIANT='fr'\n", "ch|fr|" },
+	{ "a non-Latin layout", "XKBLAYOUT=ru\nXKBVARIANT=phonetic\n", "us,ru|,phonetic|grp:alts_toggle" },
+	{ "a Latin layout second", "XKBLAYOUT=ua,pl\nXKBVARIANT=,dvorak\n", "pl,ua|dvorak,|grp:alts_toggle" },
+	{ "a Latin layout first", "XKBLAYOUT=us,gr\n", "us,gr|,|grp:alts_toggle" },
+	{ "a Latin variant of a non-Latin layout", "XKBLAYOUT=rs\nXKBVARIANT=latin\n", "rs|latin|" },
+	{ "a non-Latin variant of a Latin layout", "XKBLAYOUT=me\nXKBVARIANT=cyrillic\n", "us,me|,cyrillic|grp:alts_toggle" },
+	{
+		"a switch key already chosen",
+		"XKBLAYOUT=us,il\nXKBOPTIONS=terminate:ctrl_alt_bksp,grp:win_space_toggle\n",
+		"us,il|,|grp:win_space_toggle",
+	},
+	{ "more variants than layouts", "XKBLAYOUT=de\nXKBVARIANT=neo,,\n", "de|neo|" },
+}) do
+	check("keyboard from " .. case[1], keyboard_for(case[2]), case[3])
+end
+
+-- A variant from the system file does not exist for every layout a user picks,
+-- and a pair that does not exist does not load.
+local intl = "XKBLAYOUT=us\nXKBVARIANT=intl\n"
+check("a user layout gets no system variant", keyboard_for(intl, 'hl.config({ input = { kb_layout = "de" } })\n'), "us||")
+check("a user variant gets no system layout", keyboard_for("XKBLAYOUT=de\n", 'hl.config({ input = { kb_variant = "intl" } })\n'), "us||")
+check("a commented user layout is not one", keyboard_for(intl, '--     kb_layout = "us",\n'), "us|intl|")
+
 -- A default module must never depend on a user file.
 local f = assert(io.open(repo .. "/default/hypr/bindings.lua"))
 local body = f:read("a")
