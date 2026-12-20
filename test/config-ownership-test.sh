@@ -43,7 +43,7 @@ is_rewritten() {
 mapfile -t configs < <(
   find "$REPO/.config" -type f \
     ! -path '*/themes/*' ! -name '.luarc.json' ! -name '*.sh' \
-    ! -path '*/fastfetch/Hypri.png' |
+    ! -path '*/fastfetch/Hypri*.png' |
     sed "s|$REPO/.config/||" | LC_ALL=C sort
 )
 
