@@ -77,8 +77,8 @@ sync_fastfetch_logo
 - Create: `test/fastfetch-light-logo-test.sh`
 - Modify: `.github/workflows/tests.yml:263-266`
 
-- [ ] Step 1: Run `bash .local/bin/hyprsimple-dev-add-migration.sh` from the worktree root to create the timestamped migration file, and observe the created path.
-- [ ] Step 2: Populate the new migration file (no shebang) with:
+- [x] Step 1: Run `bash .local/bin/hyprsimple-dev-add-migration.sh` from the worktree root to create the timestamped migration file, and observe the created path.
+- [x] Step 2: Populate the new migration file (no shebang) with:
 ```bash
 echo "Switch fastfetch logo to Hypri-light on light themes"
 
@@ -142,13 +142,13 @@ fi
 
 echo "  fastfetch now uses Hypri-light.png for the active light theme."
 ```
-- [ ] Step 3: Write `test/fastfetch-light-logo-test.sh` (chmod +x) testing against throwaway `HOME` and stubbed `gsettings`/`hyprctl`/`notify-send`/`busctl`/`qs`:
+- [x] Step 3: Write `test/fastfetch-light-logo-test.sh` (chmod +x) testing against throwaway `HOME` and stubbed `gsettings`/`hyprctl`/`notify-send`/`busctl`/`qs`:
   - `theme-switcher.sh` switching from dark to light converts untouched regular `Hypri.png` into a symlink to `Hypri-light.png`
   - switching from light back to dark switches the symlink to `Hypri.png`
   - switching with a user-customized `Hypri.png` leaves the custom bytes untouched
   - switching with a user-customized symlink leaves the custom target untouched
   - switching in a home without `~/.config/fastfetch` does not create it
   - the migration switches an untouched `Hypri.png` when `theme-active.lua` points into a theme with `light.mode`, is idempotent on re-run, leaves dark themes alone, leaves custom `Hypri.png` alone on light themes, and succeeds on a bare home
-- [ ] Step 4: Add a `fastfetch-light-logo-test` step right after `fastfetch-logo-test` in `.github/workflows/tests.yml`.
-- [ ] Step 5: Run `bash test/fastfetch-light-logo-test.sh && bash test/migration-naming-test.sh && bash test/suite-hygiene-test.sh && shellcheck test/fastfetch-light-logo-test.sh` and `shellcheck -s bash` on the new migration file.
-- [ ] Step 6: Commit the migration, `test/fastfetch-light-logo-test.sh`, and `.github/workflows/tests.yml` with message `fastfetch: add light-theme logo migration and tests`.
+- [x] Step 4: Add a `fastfetch-light-logo-test` step right after `fastfetch-logo-test` in `.github/workflows/tests.yml`.
+- [x] Step 5: Run `bash test/fastfetch-light-logo-test.sh && bash test/migration-naming-test.sh && bash test/suite-hygiene-test.sh && shellcheck test/fastfetch-light-logo-test.sh` and `shellcheck -s bash` on the new migration file.
+- [x] Step 6: Commit the migration, `test/fastfetch-light-logo-test.sh`, and `.github/workflows/tests.yml` with message `fastfetch: add light-theme logo migration and tests`.
