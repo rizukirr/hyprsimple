@@ -99,7 +99,7 @@ run_migration() {
   HOME="$TMP/mhome" HYPRSIMPLE_PATH="$TMP/minstall" bash "$MIGRATION" >"$TMP/out" 2>&1
 }
 
-if [[ ! -d $FIX ]] || (( $(find "$FIX" -type f | wc -l) < 13 )); then
+if [[ ! -d $FIX ]] || (( $(find "$FIX" -type f | wc -l) < 12 )); then
   fail "the pre-header fixtures are missing, so the migration is untested"
 else
   pass "found $(find "$FIX" -type f | wc -l) pre-header fixtures"
@@ -127,6 +127,13 @@ else
 
   run_migration
   check "re-running does nothing" "$(grep -c 'Nothing to do' "$TMP/out")" "1"
+
+  # monitors.lua now ships another scale, so an untouched old copy stays too.
+  mk_home
+  cp "$REPO/test/fixtures/presplit/monitors.lua" "$TMP/mhome/.config/hypr/monitors.lua"
+  run_migration
+  check "an untouched old monitors.lua keeps its scale" \
+    "$(cmp -s "$REPO/test/fixtures/presplit/monitors.lua" "$TMP/mhome/.config/hypr/monitors.lua" && echo same || echo changed)" "same"
 
   # An edited file is left exactly as it was.
   mk_home

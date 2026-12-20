@@ -96,8 +96,8 @@ fi
 # the mirror as a field. It answers "ok", so a failure is visible rather than
 # assumed away.
 apply_monitor() {
-  local lua="$1" out
-  out=$(hyprctl eval "$lua" 2>&1)
+  local out
+  out=$(hyprctl "$@" 2>&1)
   if [[ $out != "ok" ]]; then
     echo "hyprctl rejected the monitor change: $out" >&2
     notify -u critical "Monitor Mode" "Hyprland rejected the change"
@@ -106,15 +106,18 @@ apply_monitor() {
 }
 
 mirror_on() {
-  apply_monitor "hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"auto\", scale = 1, mirror = \"$PRIMARY\" })" || return 1
+  apply_monitor eval "hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"auto\", scale = 1, mirror = \"$PRIMARY\" })" || return 1
   mkdir -p "$(dirname "$FLAG")"
   : >"$FLAG"
   notify "Monitor Mode" "Mirror mode enabled"
 }
 
+# A reload drops the mirror and applies monitors.lua again, so the display gets
+# the scale and position the user chose there. The flag goes first, because the
+# reload runs restore, which would mirror the display again.
 mirror_off() {
-  apply_monitor "hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"auto\", scale = 1 })" || return 1
   rm -f "$FLAG"
+  apply_monitor reload || return 1
   notify "Monitor Mode" "Extended display enabled"
 }
 

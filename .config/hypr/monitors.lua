@@ -4,13 +4,17 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- List current monitors and resolutions: hyprctl monitors all
 
--- Primary monitor (laptop screen 1920x1080)
+-- Every monitor, at the scale Hyprland picks from its size and resolution:
+-- 1, 1.5 or 2.
 hl.env("GDK_SCALE", "1")
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+-- If everything is too big, no scaling at all:
+-- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 -- Optimized for retina-class 2x displays (13" 2.8K, 27" 5K, 32" 6K):
 -- hl.env("GDK_SCALE", "2")
--- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 2 })
 
 -- 27"/32" 4K fractional compromise:
 -- hl.env("GDK_SCALE", "1.75")

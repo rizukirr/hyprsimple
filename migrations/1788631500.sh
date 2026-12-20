@@ -14,6 +14,8 @@ echo "Say in each config file whether it is yours to edit"
 # byte-identical to the version hyprsimple shipped before this change. Anything
 # you have edited is left exactly as it is, and listed at the end.
 
+# hypr/monitors.lua is not in the list. The shipped file now sets another
+# scale, so replacing an old copy would change how big everything is.
 PAIRS="
   dunst/dunstrc 82bcec36dbf38422d5a21685e4bb63c4
   ghostty/config f394072f15399042ab97208631310b26
@@ -21,7 +23,6 @@ PAIRS="
   hypr/hypridle.conf 0cebbd67353cc3d71724776b491165e6
   hypr/hyprpaper.conf 8424920a1069a77a7fa0aab1839dd72e
   hypr/hyprsunset.conf 290af9a61b2c12f96bacc3bced76a9ce
-  hypr/monitors.lua 97f48583a87469cba85957b4edaa358f
   hypr/theme-hyprlock.conf 62fa0e46011d43d3c61731a190b38815
   pipewire/pipewire.conf.d/99-input-denoising.conf ae57d3fac4c5b092cad0c585421a99ee
   rofi/confirm.rasi 9de647466ce9aca1083ea6f937333b7f

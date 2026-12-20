@@ -241,6 +241,17 @@ check("a user layout gets no system variant", keyboard_for(intl, 'hl.config({ in
 check("a user variant gets no system layout", keyboard_for("XKBLAYOUT=de\n", 'hl.config({ input = { kb_variant = "intl" } })\n'), "us||")
 check("a commented user layout is not one", keyboard_for(intl, '--     kb_layout = "us",\n'), "us|intl|")
 
+-- ---- a new install scales each monitor by its size and resolution --------
+stub_hl()
+local rules = {}
+hl.monitor = function(rule)
+	rules[#rules + 1] = rule
+end
+dofile(repo .. "/.config/hypr/monitors.lua")
+check("the shipped monitors.lua sets one rule", #rules, 1)
+check("for every output", rules[1].output, "")
+check("at an automatic scale", rules[1].scale, "auto")
+
 -- A default module must never depend on a user file.
 local f = assert(io.open(repo .. "/default/hypr/bindings.lua"))
 local body = f:read("a")

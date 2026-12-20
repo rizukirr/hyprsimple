@@ -54,6 +54,7 @@ case "$*" in
   "hyprpaper listactive") cat "$LISTACTIVE" ;;
   keyword*) echo "keyword can't work with non-legacy parsers. Use eval." ;;
   eval*) printf '%s\n' "${HYPRCTL_EVAL_REPLY:-ok}" ;;
+  reload) [[ -f ${HYPRSIMPLE_MIRROR_FLAG:-} ]] && echo "reload while mirroring is wanted" >>"$CALL_LOG"; printf '%s\n' "${HYPRCTL_RELOAD_REPLY:-ok}" ;;
   *) exit 0 ;;
 esac
 STUBEOF
@@ -76,7 +77,7 @@ MIRROR_FLAG="$TMP/monitor_mirror_enabled"
 mirror_run() {
   : >"$LOG"
   CALL_LOG="$LOG" MONITORS_JSON="$MONITORS_JSON" MONITORS_TXT="$MONITORS_TXT" \
-    HYPRCTL_EVAL_REPLY="${HYPRCTL_EVAL_REPLY:-ok}" HYPRSIMPLE_MIRROR_FLAG="$MIRROR_FLAG" \
+    HYPRCTL_EVAL_REPLY="${HYPRCTL_EVAL_REPLY:-ok}" HYPRCTL_RELOAD_REPLY="${HYPRCTL_RELOAD_REPLY:-ok}" HYPRSIMPLE_MIRROR_FLAG="$MIRROR_FLAG" \
     PATH="$STUB:/usr/bin:/bin" bash "$BIN/toggle-monitor-mirror.sh" "$@" >/dev/null 2>&1
 }
 flag_state() { [[ -f $MIRROR_FLAG ]] && echo set || echo clear; }
@@ -84,11 +85,16 @@ flag_state() { [[ -f $MIRROR_FLAG ]] && echo set || echo clear; }
 # The call has to be eval. Hyprland refuses `keyword` outright when the config
 # is lua, which hyprsimple's has been since the config split, so every one of
 # these used to be issued and rejected while the script announced success.
+# The reload applies the user's monitors.lua, so the scale is theirs. The
+# request has to be forgotten first: the reload runs restore, which would
+# mirror the display again.
+: >"$MIRROR_FLAG"
 mirrored; mirror_run toggle
 check "an already mirrored display toggles back to extended" \
-  "$(grep -c 'eval hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = 1 })' "$LOG")" "1"
-check "and does not ask for a mirror while doing it" \
-  "$(grep -c 'mirror = ' "$LOG")" "0"
+  "$(grep -c '^hyprctl reload$' "$LOG")" "1"
+check "with the request forgotten before the reload" \
+  "$(grep -c 'reload while mirroring is wanted' "$LOG")" "0"
+check "and sets no monitor itself" "$(grep -c 'eval hl.monitor' "$LOG")" "0"
 
 extended; mirror_run toggle
 check "an extended display toggles into mirror" \
@@ -124,6 +130,13 @@ check "a rejected change does not claim mirror mode is on" \
 check "and says so instead" \
   "$(grep -c 'Hyprland rejected the change' "$LOG")" "1"
 unset HYPRCTL_EVAL_REPLY
+
+mirrored
+HYPRCTL_RELOAD_REPLY="some error from hyprland" mirror_run off
+check "a rejected reload exits non-zero" "$?" "1"
+check "and does not claim the display is extended" \
+  "$(grep -c 'Extended display enabled' "$LOG")" "0"
+check "and says so as well" "$(grep -c 'Hyprland rejected the change' "$LOG")" "1"
 
 # --- the hotplug handler that makes on and quiet reachable -------------------
 #
