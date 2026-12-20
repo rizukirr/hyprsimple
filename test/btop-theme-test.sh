@@ -96,6 +96,16 @@ check "the generated theme is still copied into place" \
 check "and with no btop.conf one is written that selects it" \
   "$(btop_conf | grep -c '^color_theme = "current"$')" "1"
 
+# btop reads its theme when it starts, so one already open needs telling. The
+# stand-in records the theme file as it was at the signal: a signal sent before
+# the copy would reload the old colours.
+printf '#!/bin/bash\n[[ $* == *btop* ]] && { echo "$*"; cat "$HOME/.config/btop/themes/current.theme"; } >>"%s"\nexit 0\n' \
+  "$TMP/pkill.log" >"$STUB/pkill"
+setup_home
+switch
+check "a running btop is told to reload, once" "$(grep -c -- '-USR2 .*-x btop' "$TMP/pkill.log")" "1"
+check "and only after the new theme is in place" "$(grep -c '191724' "$TMP/pkill.log")" "1"
+
 # btop writes a full config on first run, with its own default selected.
 setup_home
 mkdir -p "$HOME_DIR/.config/btop"
@@ -120,9 +130,11 @@ check "and keeps what was there" "$(btop_conf | grep -c 'truecolor')" "1"
 # A theme with no btop.theme must not touch btop at all.
 setup_home
 rm "$HOME_DIR/.config/hypr/themes/demo/generated/btop.theme"
+: >"$TMP/pkill.log"
 switch
 check "a theme with no btop theme writes no btop config" \
   "$([[ -f $HOME_DIR/.config/btop/btop.conf ]] && echo yes || echo no)" "no"
+check "and sends btop no signal" "$(grep -c btop "$TMP/pkill.log")" "0"
 
 # --- the migration ----------------------------------------------------------
 

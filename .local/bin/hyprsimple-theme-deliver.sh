@@ -92,6 +92,9 @@ deliver_theme_configs() {
     else
       printf 'color_theme = "current"\n' >>"$BTOP_CONF"
     fi
+
+    # A running btop reads its config and theme again on SIGUSR2.
+    pkill -USR2 -u "$UID" -x btop 2>/dev/null
   fi
 
   # 9. Update Quickshell colors
