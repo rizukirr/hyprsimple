@@ -109,17 +109,30 @@ check "and a new one asked for" "$(starts)" "1"
 
 # ---- a bar Quickshell recovered from a crash ---------------------------------
 
-# Quickshell will not restart an instance that crashes in its first ten seconds.
-start_bar
-sleep 12
-kill -SEGV "$BAR_PID"
-recovered=no
-for _ in {1..40}; do
-  if [[ $(tr '\0' ' ' </proc/"$BAR_PID"/cmdline 2>/dev/null) != *"qs -p"* && -n $(bar_pids) ]]; then
-    recovered=yes
-    break
-  fi
-  sleep 0.25
+# Quickshell sometimes loses the config path here. After a crash the restarted
+# bar and the crash reporter read it through one shared file offset, at once,
+# and the bar that reads second gets an empty path and exits. That is seen in
+# src/launch/main.cpp and src/crash/main.cpp of 0.3.2. There is then no
+# recovered bar to test the script on, so another one is crashed, three at most.
+# Any other failure to recover still fails.
+for attempt in 1 2 3; do
+  # Quickshell will not restart an instance that crashes in its first ten seconds.
+  : >"$TMP/qs.log"
+  start_bar
+  sleep 12
+  kill -SEGV "$BAR_PID"
+  recovered=no
+  for _ in {1..40}; do
+    if [[ $(tr '\0' ' ' </proc/"$BAR_PID"/cmdline 2>/dev/null) != *"qs -p"* && -n $(bar_pids) ]]; then
+      recovered=yes
+      break
+    fi
+    grep -qF 'Launching config: ""' "$TMP/qs.log" && break
+    sleep 0.25
+  done
+  [[ $recovered == yes ]] && break
+  grep -qF 'Launching config: ""' "$TMP/qs.log" || break
+  echo "Quickshell lost the config path on attempt $attempt"
 done
 check "a crashed bar is recovered under the same pid" "$recovered" "yes"
 # On a crash Quickshell forks a copy to hold the coredump. It keeps the old
