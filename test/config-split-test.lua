@@ -153,8 +153,13 @@ local repeats = {
 }
 stub_hl()
 local media = {}
-hl.bind = function(key, _, options)
+local media_commands = {}
+hl.dsp.exec_cmd = function(command)
+	return command
+end
+hl.bind = function(key, command, options)
 	media[key] = options or {}
+	media_commands[key] = command
 end
 package.loaded["default.hypr.bindings.media"] = nil
 require("default.hypr.bindings.media")
@@ -176,6 +181,21 @@ for _, key in ipairs({
 	check(key .. " works on the lock screen", options.locked, true)
 	check(key .. (repeats[key] and " repeats" or " does not repeat") .. " while held", options.repeating, repeats[key])
 end
+
+-- Run through sh as Hyprland does, with a brightnessctl that prints how it was
+-- called. The notification script after it is cut off.
+local function brightness_call(max)
+	local command = media_commands["XF86MonBrightnessDown"]:gsub(" && .*", "'")
+	local stub = "brightnessctl() { if [ \"$1\" = m ]; then echo " .. max .. "; else echo \"$*\"; fi; }; "
+	local pipe = io.popen((command:gsub("^sh %-c '", function()
+		return "sh -c '" .. stub
+	end)))
+	local out = pipe:read("l")
+	pipe:close()
+	return out
+end
+check("brightness down stops just above 1%", brightness_call(48000), "-n481 s 5%-")
+check("and at one step on a coarse backlight", brightness_call(15), "-n1 s 5%-")
 
 -- ---- the keyboard layout comes from /etc/vconsole.conf -------------------
 -- Both files the module reads are replaced, so neither the machine's own

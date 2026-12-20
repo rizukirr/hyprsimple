@@ -15,9 +15,10 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { description
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { description = "Next Track", locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { description = "Previous Track", locked = true })
 
--- Screen brightness
+-- Screen brightness. Down stops at 1%, because 0 turns some panels fully dark
+-- and a held key gets there at once. brightnessctl takes the floor in raw steps.
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("sh -c 'brightnessctl s +5% && " .. home .. "/.local/bin/brightness-notify.sh'"), { description = "Brightness Up", locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl s 5%- && " .. home .. "/.local/bin/brightness-notify.sh'"), { description = "Brightness Down", locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl -n$(($(brightnessctl m) / 100 + 1)) s 5%- && " .. home .. "/.local/bin/brightness-notify.sh'"), { description = "Brightness Down", locked = true, repeating = true })
 
 -- Keyboard backlight
 hl.bind("XF86KbdBrightnessUp",   hl.dsp.exec_cmd(home .. "/.local/bin/keyboard-brightness.sh up"),   { description = "Keyboard Backlight Up", locked = true })
