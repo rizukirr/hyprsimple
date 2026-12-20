@@ -1,7 +1,9 @@
 [
   {
+    "id": 0,
     "name": "eDP-1",
     "focused": true,
+    "disabled": false,
     "mirrorOf": "none"
   }
 ]

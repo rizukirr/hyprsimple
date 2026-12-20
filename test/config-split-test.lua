@@ -252,6 +252,33 @@ check("the shipped monitors.lua sets one rule", #rules, 1)
 check("for every output", rules[1].output, "")
 check("at an automatic scale", rules[1].scale, "auto")
 
+-- ---- the lid switch, and which displays are mirrored when they appear ----
+stub_hl()
+local binds = {}
+hl.bind = function(key, _, options)
+	binds[key] = options or {}
+end
+package.loaded["default.hypr.bindings.system"] = nil
+require("default.hypr.bindings.system")
+local lid = binds["switch:Lid Switch"] or {}
+check("the lid switch works on the lock screen", lid.locked, true)
+check("and while a window inhibits shortcuts", lid.dont_inhibit, true)
+
+stub_hl()
+local handlers, ran = {}, {}
+hl.on = function(event, handler)
+	handlers[event] = handler
+end
+hl.exec_cmd = function(command)
+	ran[#ran + 1] = command
+end
+package.loaded["default.hypr.autostart"] = nil
+require("default.hypr.autostart")
+handlers["monitor.added"]({ name = "eDP-1" })
+check("the laptop screen coming on mirrors nothing", #ran, 0)
+handlers["monitor.added"]({ name = "HDMI-A-1" })
+check("an external display is mirrored", (ran[1] or ""):match("toggle%-monitor%-mirror%.sh (.*)"), "on quiet")
+
 -- A default module must never depend on a user file.
 local f = assert(io.open(repo .. "/default/hypr/bindings.lua"))
 local body = f:read("a")

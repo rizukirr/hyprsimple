@@ -1,4 +1,4 @@
 [
-  { "name": "eDP-1", "focused": true, "mirrorOf": "none" },
-  { "name": "HDMI-A-1", "focused": false, "mirrorOf": "none" }
+  { "id": 0, "name": "eDP-1", "focused": true, "disabled": false, "mirrorOf": "none" },
+  { "id": 1, "name": "HDMI-A-1", "focused": false, "disabled": false, "mirrorOf": "none" }
 ]

@@ -49,7 +49,9 @@ cat >"$STUB/hyprctl" <<'STUBEOF'
 #!/bin/bash
 printf 'hyprctl %s\n' "$*" >>"$CALL_LOG"
 case "$*" in
-  "monitors -j") cat "$MONITORS_JSON" ;;
+  "monitors all -j") cat "$MONITORS_JSON" ;;
+  # Without all, a mirroring display and a disabled one are left out.
+  "monitors -j") jq 'map(select((.disabled | not) and (.mirrorOf // "none") == "none"))' "$MONITORS_JSON" ;;
   "monitors") cat "$MONITORS_TXT" ;;
   "hyprpaper listactive") cat "$LISTACTIVE" ;;
   keyword*) echo "keyword can't work with non-legacy parsers. Use eval." ;;
@@ -78,7 +80,7 @@ mirror_run() {
   : >"$LOG"
   CALL_LOG="$LOG" MONITORS_JSON="$MONITORS_JSON" MONITORS_TXT="$MONITORS_TXT" \
     HYPRCTL_EVAL_REPLY="${HYPRCTL_EVAL_REPLY:-ok}" HYPRCTL_RELOAD_REPLY="${HYPRCTL_RELOAD_REPLY:-ok}" HYPRSIMPLE_MIRROR_FLAG="$MIRROR_FLAG" \
-    PATH="$STUB:/usr/bin:/bin" bash "$BIN/toggle-monitor-mirror.sh" "$@" >/dev/null 2>&1
+    HYPRSIMPLE_LID_DIR="$TMP/lid" PATH="$STUB:/usr/bin:/bin" bash "$BIN/toggle-monitor-mirror.sh" "$@" >/dev/null 2>&1
 }
 flag_state() { [[ -f $MIRROR_FLAG ]] && echo set || echo clear; }
 
@@ -197,7 +199,91 @@ check "autostart registers the reload and removal handlers too" \
 check "and wires them to restore and recover" \
   "$(grep -cE 'mirror_script \.\. " (restore|recover)"' "$AUTOSTART")" "2"
 
-# An unknown mode is still refused, now that there are five of them.
+# --- the lid -----------------------------------------------------------------
+#
+# The laptop screen goes off only while another screen is on, and comes back
+# through a reload, which applies the user's monitors.lua.
+PANEL_OFF="$TMP/laptop_screen_off"
+mkdir -p "$TMP/lid/LID0"
+lid() { printf 'state:      %s\n' "$1" >"$TMP/lid/LID0/state"; }
+panel_state() { [[ -f $PANEL_OFF ]] && echo off || echo on; }
+disables() { grep -c 'eval hl.monitor({ output = "eDP-1", disabled = true })' "$LOG"; }
+reloads() { grep -c '^hyprctl reload$' "$LOG"; }
+monitors() { printf '%s\n' "$1" >"$TMP/monitors.json"; MONITORS_JSON="$TMP/monitors.json"; }
+docked() { monitors '[{"id":0,"name":"eDP-1","disabled":true,"mirrorOf":"none"},{"id":1,"name":"HDMI-A-1","disabled":false,"mirrorOf":"none"}]'; }
+undocked() { monitors "[{\"id\":0,\"name\":\"eDP-1\",\"disabled\":true,\"mirrorOf\":\"none\"}$1]"; }
+FALLBACK=',{"id":2,"name":"FALLBACK","disabled":false,"mirrorOf":"none"}'
+rm -f "$MIRROR_FLAG"
+
+lid closed; extended; mirror_run lid
+check "closing the lid turns the laptop screen off" "$(disables)" "1"
+check "and says nothing" "$(grep -c '^notify-send' "$LOG")" "0"
+docked; mirror_run lid
+check "and once off it is not turned off again" "$(disables)" "0"
+mirror_run recover
+check "losing one of several displays keeps it off" "$(reloads)" "0"
+
+lid open; mirror_run lid
+check "opening the lid reloads the config" "$(reloads)" "1"
+check "and sets no monitor itself" "$(grep -c 'eval hl.monitor' "$LOG")" "0"
+check "and forgets the screen was off" "$(panel_state)" "on"
+extended; mirror_run lid
+check "opening it with the screen already on does nothing" "$(reloads)" "0"
+
+lid closed
+MONITORS_JSON="$FIX/monitors-internal-only.json"; mirror_run lid
+check "the only screen stays on with the lid closed" "$(disables)" "0"
+monitors '[{"id":0,"name":"eDP-1","disabled":false,"mirrorOf":"none"},{"id":1,"name":"HDMI-A-1","disabled":true,"mirrorOf":"none"}]'
+mirror_run lid
+check "a disabled external display does not count as a screen" "$(disables)" "0"
+monitors "[{\"id\":0,\"name\":\"eDP-1\",\"disabled\":false,\"mirrorOf\":\"none\"}$FALLBACK]"
+mirror_run lid
+check "nor does the one Hyprland makes up" "$(disables)" "0"
+
+for left in "" "$FALLBACK"; do
+  extended; mirror_run lid
+  undocked "$left"; mirror_run recover
+  check "unplugging the last display turns the laptop screen on${left:+, with a fallback output there}" "$(reloads)" "1"
+  check "and forgets the screen was off${left:+ as well}" "$(panel_state)" "on"
+done
+mirror_run recover
+check "a laptop screen something else turned off is left alone" "$(reloads)" "0"
+
+extended; mirror_run lid
+undocked ""; HYPRCTL_RELOAD_REPLY="some error from hyprland" mirror_run recover
+check "a refused reload is tried again on the next event" "$(panel_state)" "off"
+rm -f "$PANEL_OFF"
+
+# A mirroring display takes its picture from the laptop screen, so it has to
+# stop mirroring before that one goes off.
+: >"$MIRROR_FLAG"
+mirrored; mirror_run lid
+check "closing the lid while mirroring reloads first" "$(reloads) $(disables)" "1 0"
+extended; mirror_run restore
+check "and the restore after it turns the screen off" "$(disables)" "1"
+check "and mirrors nothing" "$(grep -c 'mirror = ' "$LOG")" "0"
+check "and the request to mirror is kept" "$(flag_state)" "set"
+lid open; docked; mirror_run lid; extended; mirror_run restore
+check "so opening the lid mirrors again" "$(grep -c 'mirror = "eDP-1"' "$LOG")" "1"
+rm -f "$MIRROR_FLAG"
+
+lid closed; extended; mirror_run restore
+check "a config reload with the lid closed turns the screen off again" "$(disables)" "1"
+rm -f "$PANEL_OFF"
+extended; mirror_run on quiet
+check "plugging in a display with the lid closed turns the laptop screen off" "$(disables)" "1"
+check "and does not mirror" "$(grep -c 'mirror = ' "$LOG") $(flag_state)" "0 clear"
+rm -f "$PANEL_OFF"
+
+rm -r "$TMP/lid"; extended; mirror_run lid
+check "a machine with no lid changes nothing" "$(grep -cE 'eval|reload' "$LOG")" "0"
+
+monitors '[{"id":0,"name":"eDP-1","disabled":false,"mirrorOf":"none"},{"id":1,"name":"HDMI-A-1","disabled":false,"mirrorOf":"0"},{"id":2,"name":"DP-1","disabled":false,"mirrorOf":"none"}]'
+mirror_run on quiet
+check "a second display is the one that gets mirrored" "$(grep -c 'output = "DP-1".*mirror = "eDP-1"' "$LOG")" "1"
+rm -f "$MIRROR_FLAG"
+
+# An unknown mode is still refused, now that there are six of them.
 extended
 mirror_run sideways
 check "an unknown mode exits non-zero rather than doing something" \

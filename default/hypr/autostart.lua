@@ -37,14 +37,17 @@ end)
 -- day its on|off|quiet modes were added, and the handler was never written, so
 -- those modes had no caller at all and a hotplug did nothing.
 --
--- The event's payload is not read. The script asks hyprctl which monitors are
--- there, which is one source of truth rather than two, and it exits quietly
--- when there is no external display. That matters because this also fires for
--- the built-in panel at startup.
+-- Only the name is read from the event. The script asks hyprctl which monitors
+-- are there, which is one source of truth rather than two.
 local mirror_script = os.getenv("HOME") .. "/.local/bin/toggle-monitor-mirror.sh"
 
-hl.on("monitor.added", function()
-  hl.exec_cmd(mirror_script .. " on quiet")
+--
+-- The laptop screen itself is skipped. It also comes back when the lid opens,
+-- and that must not mirror a display you had set to extended.
+hl.on("monitor.added", function(monitor)
+  if not monitor.name:match("^eDP") then
+    hl.exec_cmd(mirror_script .. " on quiet")
+  end
 end)
 
 -- A mirror set through hyprctl eval is a runtime setting, and a reload re-runs
@@ -61,7 +64,8 @@ hl.on("config.reloaded", function()
   hl.exec_cmd(mirror_script .. " restore")
 end)
 
--- And when the external display goes, the request to mirror it goes with it.
+-- And when the external display goes, the request to mirror it goes with it,
+-- and a laptop screen the closed lid had turned off comes back on.
 -- Otherwise the next reload would try to mirror onto a monitor that is not
 -- there. This is the one hotplug case omarchy handles, in its
 -- omarchy-hyprland-monitor-watch.

@@ -6,6 +6,9 @@ hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("hyprlock"),                       
 hl.bind("SUPER + ESCAPE",    hl.dsp.exec_cmd(vars.powermenu),                                   { description = "Power Menu" })
 hl.bind("CTRL + ESCAPE",     hl.dsp.exec_cmd(home .. "/.local/bin/hyprsimple-restart-bar.sh --toggle"), { description = "Toggle Bar" })
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-monitor-mirror.sh"),   { description = "Toggle Monitor Mirror" })
+-- Fires on closing and on opening, and the script reads which one it was. It has
+-- to work on the lock screen and while a virtual machine has the keyboard.
+hl.bind("switch:Lid Switch", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-monitor-mirror.sh lid"), { description = "Laptop Screen Off When Docked", locked = true, dont_inhibit = true })
 hl.bind("SUPER + CTRL + V",  hl.dsp.exec_cmd(home .. "/.local/bin/toggle-virtual-mirror.sh"),   { description = "Toggle Virtual Mirror" })
 hl.bind("SUPER + N",         hl.dsp.exec_cmd(home .. "/.local/bin/toggle-nightlight.sh"),       { description = "Toggle Nightlight" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-idle.sh"),             { description = "Toggle Idle Prevention" })
