@@ -10,10 +10,10 @@ Rectangle {
     property bool active: false
     signal clicked()
 
-    implicitWidth: Theme.capsule + Theme.xs
+    implicitWidth: Theme.capsule
     implicitHeight: Theme.capsule
     radius: Theme.capsuleRadius
-    color: root.active ? Theme.accent : Theme.surface
+    color: root.active ? Theme.surface : Qt.alpha(Theme.surface, 0)
     Behavior on color { CAnim {} }
 
     // 16x16 tiled H mark: left master pane, center bridge, top-right active pane,
@@ -26,25 +26,25 @@ Rectangle {
 
         Rectangle {
             x: 0; y: 0; width: 4; height: 16; radius: 1.5
-            color: root.active ? Theme.onAccent : Theme.fg
+            color: Theme.fg
             Behavior on color { CAnim {} }
         }
 
         Rectangle {
             x: 6; y: 6; width: 4; height: 4; radius: 1
-            color: root.active ? Theme.onAccent : Theme.accent
+            color: Theme.accent
             Behavior on color { CAnim {} }
         }
 
         Rectangle {
             x: 12; y: 0; width: 4; height: 7; radius: 1.5
-            color: root.active ? Theme.onAccent : Theme.accent
+            color: Theme.accent
             Behavior on color { CAnim {} }
         }
 
         Rectangle {
             x: 12; y: 9; width: 4; height: 7; radius: 1.5
-            color: root.active ? Theme.onAccent : Theme.secondary
+            color: Theme.secondary
             Behavior on color { CAnim {} }
         }
     }
