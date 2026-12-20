@@ -42,6 +42,9 @@ LAUNCHER="$BAR_DIR/panels/LauncherPanel.qml"
 check "the launcher ships" "$([[ -f $LAUNCHER ]] && echo present || echo missing)" "present"
 check "with its search" "$([[ -f $BAR_DIR/launcher/search.js ]] && echo present || echo missing)" "present"
 check "and the bar creates it" "$(grep -c 'LauncherPanel {' "$BAR_DIR/bar/Bar.qml")" "1"
+check "the bar logo button ships" "$([[ -f $BAR_DIR/bar/LauncherButton.qml ]] && echo present || echo missing)" "present"
+check "and the bar mounts it to toggle the launcher" \
+  "$(grep -c 'onClicked: bar\.toggle("launcher")' "$BAR_DIR/bar/Bar.qml")" "1"
 check "it starts apps through uwsm, by desktop id" \
   "$(grep -c 'execDetached(\["uwsm", "app", "--", app.id + ".desktop"\])' "$LAUNCHER")" "1"
 check "and the name the keybinding opens is the one the panel answers to" \
