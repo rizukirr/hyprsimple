@@ -395,6 +395,9 @@ jobs:
       - name: theme-transition-test
         run: bash test/theme-transition-test.sh
 
+      - name: agent-skill-test
+        run: bash test/agent-skill-test.sh
+
       # Last on purpose: it audits the suites above rather than the product, so
       # a real failure should be read before its hygiene report.
       - name: suite-hygiene-test

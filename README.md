@@ -26,6 +26,14 @@ To update an install, run `hyprsimple-update`. It never overwrites your `~/.conf
 
 Run `hyprsimple-debug` and attach the link it gives you to an [issue](https://github.com/rizukirr/hyprsimple/issues). Many problems already have an answer in [the FAQ](https://rizukirr.github.io/hyprsimple-web/docs/faq).
 
+## AI agents
+
+```bash
+npx skills add rizukirr/hyprsimple -g
+```
+
+This teaches Claude Code, Codex and other coding agents how hyprsimple works, so they can [fix your setup, write a plugin or contribute a change](https://rizukirr.github.io/hyprsimple-web/docs/agents).
+
 ## License
 
 MIT
