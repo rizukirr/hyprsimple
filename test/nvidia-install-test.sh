@@ -64,11 +64,14 @@ LOG="$TMP/calls"
 # checks below are about the driver and the env block, so they describe a
 # machine whose only card is NVIDIA. hybrid-gpu-env-test.sh covers the other
 # answer.
+# IDs and class codes appear only under -nn, as with the real lspci.
 cat >"$STUB/lspci" <<'STUBEOF'
 #!/bin/bash
-[[ ${IGPU:-none} == intel ]] &&
-  printf '00:02.0 VGA compatible controller: Intel Corporation UHD Graphics\n'
-printf '01:00.0 VGA compatible controller: NVIDIA Corporation %s\n' "$NVIDIA_MODEL"
+{
+  [[ ${IGPU:-none} == intel ]] &&
+    printf '00:02.0 VGA compatible controller [0300]: Intel Corporation UHD Graphics [8086:a7a0]\n'
+  printf '01:00.0 VGA compatible controller [0300]: NVIDIA Corporation %s\n' "$NVIDIA_MODEL"
+} | if [[ ${1:-} == -nn ]]; then cat; else sed -E 's/ \[[0-9a-f]{4}(:[0-9a-f]{4})?\]//g'; fi
 STUBEOF
 
 # INSTALLED lists the packages pacman should claim are present, so the test
@@ -154,7 +157,7 @@ env_file() { cat "$HOME_DIR/.config/uwsm/env" 2>/dev/null; }
 
 # --- the legacy branch reaches the AUR helper, not pacman -------------------
 
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "nvidia-580xx-utils"
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "nvidia-580xx-utils"
 check "a GTX 1060 is recognised as the legacy generation" \
   "$(grep -c 'nvidia-580xx-dkms' "$LOG")" "1"
 check "and the legacy driver is installed with the AUR helper" \
@@ -164,7 +167,7 @@ check "and not with pacman, which cannot resolve those names" \
 
 # --- a failed install must not write the env vars ---------------------------
 
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "" 1
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "" 1
 check "with the legacy driver missing no GLX vendor is exported" \
   "$(env_file | grep -c '__GLX_VENDOR_LIBRARY_NAME')" "0"
 check "and the initramfs is not rebuilt" "$(grep -c '^mkinitcpio' "$LOG")" "0"
@@ -173,7 +176,7 @@ check "and the failure is named" \
 check "and it does not claim the setup completed" \
   "$(grep -c 'NVIDIA setup complete' "$TMP/out")" "0"
 
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "" 1
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "" 1
 check "with the current driver missing no GLX vendor is exported either" \
   "$(env_file | grep -c '__GLX_VENDOR_LIBRARY_NAME')" "0"
 check "and that failure is reported too" \
@@ -181,7 +184,7 @@ check "and that failure is reported too" \
 
 # --- a successful install still writes the right block ----------------------
 
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "nvidia-utils"
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "nvidia-utils"
 check "a working Turing+ install exports the direct backend" \
   "$(env_file | grep -c 'NVD_BACKEND=direct')" "1"
 check "and rebuilds the initramfs" "$(grep -c '^mkinitcpio -P' "$LOG")" "1"
@@ -190,7 +193,7 @@ check "and reports the architecture it chose" \
 check "and Turing+ still goes through pacman" \
   "$(grep -c '^pacman -S .*nvidia-open-dkms' "$LOG")" "1"
 
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "nvidia-580xx-utils"
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "nvidia-580xx-utils"
 check "a working legacy install exports the egl backend" \
   "$(env_file | grep -c 'NVD_BACKEND=egl')" "1"
 check "and never exports the direct backend" \
@@ -198,7 +201,7 @@ check "and never exports the direct backend" \
 
 # A derivative that ships a prebuilt module for this kernel must be preferred
 # over the DKMS build.
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "nvidia-utils" 0 "linux-nvidia-open"
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "nvidia-utils" 0 "linux-nvidia-open"
 check "a prebuilt kernel module is preferred over DKMS" \
   "$(grep -c '^pacman -S .*linux-nvidia-open' "$LOG")" "1"
 check "and DKMS is then not installed" \
@@ -206,11 +209,11 @@ check "and DKMS is then not installed" \
 
 # --- 32-bit OpenGL is gated on multilib, and prime-run is always installed ---
 
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "nvidia-utils" 0 "" on
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "nvidia-utils" 0 "" on
 check "with multilib on, Turing+ installs the 32-bit driver" \
   "$(grep -c 'lib32-nvidia-utils' "$LOG")" "1"
 
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "nvidia-utils" 0 "" off
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "nvidia-utils" 0 "" off
 check "with multilib off it is skipped rather than failed" \
   "$(grep -c 'lib32-nvidia-utils' "$LOG")" "0"
 check "and the skip is explained" \
@@ -218,14 +221,14 @@ check "and the skip is explained" \
 check "and the rest of the driver still installs" \
   "$(grep -c '^pacman -S .*nvidia-open-dkms' "$LOG")" "1"
 
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "nvidia-580xx-utils" 0 "" off
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "nvidia-580xx-utils" 0 "" off
 check "the legacy branch skips its 32-bit driver too" \
   "$(grep -c 'lib32-nvidia-580xx-utils' "$LOG")" "0"
 check "and still installs the legacy driver itself" \
   "$(grep -c '^paru .*nvidia-580xx-dkms' "$LOG")" "1"
 
-for gen in "AD107M [GeForce RTX 4050 Max-Q]:nvidia-utils" "GP106 [GeForce GTX 1060 6GB]:nvidia-580xx-utils"; do
-  run_nvidia "${gen%%:*}" "${gen##*:}"
+for gen in "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]:nvidia-utils" "GP106 [GeForce GTX 1060 6GB] [10de:1c03]:nvidia-580xx-utils"; do
+  run_nvidia "${gen%:*}" "${gen##*:}"
   check "nvidia-prime is installed for ${gen%% *}, since the FAQ's fix needs prime-run" \
     "$(grep -c 'nvidia-prime' "$LOG")" "1"
 done
@@ -236,7 +239,7 @@ done
 # these packages collide with it rather than upgrade it: nvidia-580xx-dkms
 # conflicts with NVIDIA-MODULE and nvidia-580xx-utils conflicts with
 # nvidia-utils, so under --noconfirm the whole transaction fails.
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "nvidia-utils" 0 "" on "linux-cachyos-lts-nvidia-open"
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "nvidia-utils" 0 "" on "linux-cachyos-lts-nvidia-open"
 check "an existing driver means the conflicting module is not installed" \
   "$(grep -c 'nvidia-580xx-dkms' "$LOG")" "0"
 check "and the conflicting userspace driver is not installed either" \
@@ -251,7 +254,7 @@ check "and the env vars are still written, because a driver is present" \
 check "and the user is told what to remove if the GPU does not work" \
   "$(grep -c 'remove linux-cachyos-lts-nvidia-open' "$TMP/out")" "1"
 
-run_nvidia "AD107M [GeForce RTX 4050 Max-Q]" "nvidia-utils" 0 "" on "linux-cachyos-nvidia-open"
+run_nvidia "AD107M [GeForce RTX 4050 Max-Q] [10de:28a1]" "nvidia-utils" 0 "" on "linux-cachyos-nvidia-open"
 check "Turing+ leaves an existing driver alone too" \
   "$(grep -c 'nvidia-open-dkms' "$LOG")" "0"
 check "and still writes the direct backend" \
@@ -259,17 +262,55 @@ check "and still writes the direct backend" \
 
 # With no driver present the full stack is installed, which is the check that
 # stops the branch above from being a way to install nothing at all.
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "nvidia-580xx-utils" 0 "" on ""
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "nvidia-580xx-utils" 0 "" on ""
 check "with no driver present the legacy stack is installed in full" \
   "$(grep -c '^paru .*nvidia-580xx-dkms.*nvidia-580xx-utils' "$LOG")" "1"
 
 # The env gate asks for nvidia-utils, which the legacy package provides, so one
 # question covers both generations.
-run_nvidia "GP106 [GeForce GTX 1060 6GB]" "" 1 "" on ""
+run_nvidia "GP106 [GeForce GTX 1060 6GB] [10de:1c03]" "" 1 "" on ""
 check "a legacy install that failed writes no env vars" \
   "$(env_file | grep -c '__GLX_VENDOR_LIBRARY_NAME')" "0"
 check "and says no userspace driver is installed" \
   "$(grep -c 'No NVIDIA userspace driver is installed' "$TMP/out")" "1"
+
+# --- the device ID picks the driver, not the marketing name -----------------
+
+# Prints the driver module the function asked for, or none.
+driver_for() {
+  run_nvidia "$1" ""
+  grep -oE 'nvidia-(open|580xx)-dkms' "$LOG" | sort -u || echo none
+}
+
+check "a T600 gets the open driver" \
+  "$(driver_for "TU117GLM [T600 Laptop GPU] [10de:1fb6]")" "nvidia-open-dkms"
+check "an RTX 500 Ada gets the open driver" \
+  "$(driver_for "AD107GLM [RTX 500 Ada Generation Laptop GPU] [10de:28ba]")" "nvidia-open-dkms"
+check "a card the name database does not know gets the open driver" \
+  "$(driver_for "Device [10de:2fff]")" "nvidia-open-dkms"
+check "a GTX 750 gets the 580xx driver" \
+  "$(driver_for "GM107 [GeForce GTX 750] [10de:1381]")" "nvidia-580xx-dkms"
+check "a TITAN X gets the 580xx driver" \
+  "$(driver_for "GM200 [GeForce GTX TITAN X] [10de:17c2]")" "nvidia-580xx-dkms"
+
+check "0x1e00 is the first ID for the open driver" \
+  "$(driver_for "Device [10de:1e00]")" "nvidia-open-dkms"
+check "0x1dff is the last ID for the 580xx driver" \
+  "$(driver_for "Device [10de:1dff]")" "nvidia-580xx-dkms"
+check "0x1340 is the first ID for the 580xx driver" \
+  "$(driver_for "Device [10de:1340]")" "nvidia-580xx-dkms"
+check "0x133f gets no driver" "$(driver_for "Device [10de:133f]")" "none"
+
+run_nvidia "GK104 [GeForce GTX 680] [10de:1180]" ""
+check "a card too old for either driver is told so" \
+  "$(grep -c 'No compatible NVIDIA driver found' "$TMP/out")" "1"
+
+check "an audio function does not pick the driver" \
+  "$(driver_for "GK104 [GeForce GTX 680] [10de:1180]
+01:00.1 Audio device [0403]: NVIDIA Corporation AD107 High Definition Audio Controller [10de:22be]")" "none"
+check "the newest of two cards picks the driver" \
+  "$(driver_for "TU117GLM [T600 Laptop GPU] [10de:1fb6]
+02:00.0 3D controller [0302]: NVIDIA Corporation GM107 [GeForce GTX 750] [10de:1381]")" "nvidia-open-dkms"
 
 # --- no NVIDIA at all -------------------------------------------------------
 

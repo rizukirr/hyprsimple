@@ -70,8 +70,8 @@ check "battery predicate prints nothing when it says no" "$out" ""
 
 # The duplication this change exists to remove. One definition of the battery
 # question, and no caller deciding NVIDIA presence by testing a captured string
-# for emptiness. install.sh still runs lspci to read the model name, which the
-# driver regexes need and a boolean cannot carry.
+# for emptiness. install.sh still runs lspci to read the device ID, which picks
+# the driver and which a boolean cannot carry.
 check "the battery question is asked in one place" \
   "$(grep -rl 'power_supply' "$BIN"/*.sh "$REPO/install.sh" | wc -l | tr -d ' ')" "1"
 check "no caller answers the nvidia question from a captured string" \

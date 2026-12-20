@@ -335,14 +335,14 @@ detect_and_install_nvidia() {
   echo -e "${YELLOW}Detecting NVIDIA GPU...${NC}"
 
   # The predicate answers the yes or no, and the capture below supplies the
-  # model string that the driver regexes need. Asking twice costs a second
-  # lspci on NVIDIA machines only, which is nothing in a script that installs a
+  # name and device ID that the rest needs. Asking twice costs a second lspci
+  # on NVIDIA machines only, which is nothing in a script that installs a
   # desktop, and it keeps one definition of what counts as an NVIDIA GPU.
   if ! bash "$DOTFILES_DIR/.local/bin/hw-nvidia.sh"; then
     echo -e "${GREEN}No NVIDIA GPU detected, skipping${NC}"
     return 0
   fi
-  NVIDIA="$(lspci | grep -i 'nvidia' || true)"
+  NVIDIA="$(lspci -nn | grep -i 'nvidia' || true)"
 
   echo -e "${GREEN}NVIDIA GPU detected: $NVIDIA${NC}"
 
@@ -367,8 +367,16 @@ detect_and_install_nvidia() {
     NVIDIA_OPEN_PREBUILT="${KERNEL_BASE}-nvidia-open"
   fi
 
-  # Turing+ (GTX 16xx, RTX 20xx-50xx, RTX Pro, Quadro RTX, datacenter)
-  if echo "$NVIDIA" | grep -qE "GTX 16[0-9]{2}|RTX [2-5][0-9]{3}|RTX PRO [0-9]{4}|Quadro RTX|RTX A[0-9]{4}|A[1-9][0-9]{2}|H[1-9][0-9]{2}|T4|L[0-9]+"; then
+  # The PCI device ID decides. Marketing names follow no pattern, and a card
+  # newer than the local PCI database has no name at all. Only display functions
+  # (class 03xx) count, not the card's audio or USB ones, and the newest card
+  # decides when there are several.
+  local device_id
+  device_id="$(sed -nE 's/.* \[03[0-9a-f]{2}\]: .*\[10de:([0-9a-f]{4})\].*/\1/p' <<<"$NVIDIA" | sort | tail -1)"
+  device_id=$((16#${device_id:-0}))
+
+  # Turing and newer, which the open kernel module supports
+  if ((device_id >= 0x1e00)); then
     # The driver stack is kept apart from the additions, because a machine that
     # already has a driver must be given the second without the first.
     if [[ -n $NVIDIA_OPEN_PREBUILT ]]; then
@@ -383,8 +391,8 @@ detect_and_install_nvidia() {
     NVIDIA_LIB32_PACKAGES=(lib32-nvidia-utils)
     NVIDIA_INSTALLER=(sudo pacman -S --noconfirm)
     GPU_ARCH="turing_plus"
-  # Maxwell/Pascal/Volta (GTX 9xx/10xx, Quadro P/M, MX, Titan X/Xp/V)
-  elif echo "$NVIDIA" | grep -qE "GTX (9[0-9]{2}|10[0-9]{2})|GT 10[0-9]{2}|Quadro [PM][0-9]{3,4}|Quadro GV100|MX *[0-9]+|Titan (X|Xp|V)|Tesla V100"; then
+  # Maxwell, Pascal and Volta
+  elif ((device_id >= 0x1340)); then
     NVIDIA_DRIVER_PACKAGES=("$KERNEL_HEADERS" nvidia-580xx-dkms nvidia-580xx-utils)
     NVIDIA_EXTRA_PACKAGES=(nvidia-prime)
     NVIDIA_LIB32_PACKAGES=(lib32-nvidia-580xx-utils)
@@ -410,7 +418,7 @@ detect_and_install_nvidia() {
   # because the collision is between different package names.
   #
   # A driver that is already there is the distribution's choice and probably
-  # matches its kernel better than a guess from an lspci string does, so leave
+  # matches its kernel better than a guess from a device ID does, so leave
   # it alone and install only what is additive.
   NVIDIA_PACKAGES=("${NVIDIA_EXTRA_PACKAGES[@]}")
   INSTALLED_MODULE="$(pacman -Qq NVIDIA-MODULE 2>/dev/null | head -1)"

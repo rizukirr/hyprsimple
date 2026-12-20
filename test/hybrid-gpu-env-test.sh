@@ -62,7 +62,7 @@ LOG="$TMP/calls"
 # and the -d ::0300 form have to be handled, because install.sh uses both.
 cat >"$STUB/lspci" <<'STUBEOF'
 #!/bin/bash
-printf '01:00.0 VGA compatible controller: NVIDIA Corporation AD107M [GeForce RTX 4050 Max-Q / Mobile]\n'
+printf '01:00.0 VGA compatible controller [0300]: NVIDIA Corporation AD107M [GeForce RTX 4050 Max-Q / Mobile] [10de:28a1]\n'
 case "${IGPU:-none}" in
   intel) printf '00:02.0 VGA compatible controller: Intel Corporation Raptor Lake-P [UHD Graphics]\n' ;;
   amd)   printf '05:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Rembrandt\n' ;;
