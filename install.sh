@@ -685,6 +685,16 @@ else
   echo -e "${YELLOW}aur-packages.txt not found, skipping AUR packages${NC}"
 fi
 
+# Apps save passwords through the D-Bus name org.freedesktop.secrets, and plain
+# Arch installs nothing that answers it. pacman -T asks whether an installed
+# package provides it, so a machine with kwallet or KeePassXC keeps the one it
+# has. D-Bus starts gnome-keyring when an app first asks.
+if pacman -T org.freedesktop.secrets >/dev/null; then
+  echo -e "${GREEN}A keyring is already installed, so gnome-keyring is not${NC}"
+else
+  install_packages sudo pacman -S --needed --noconfirm -- gnome-keyring
+fi
+
 # ======================================
 #  Service & Hardware Setup
 # ======================================

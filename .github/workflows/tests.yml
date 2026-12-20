@@ -344,6 +344,9 @@ jobs:
       - name: thermald-test
         run: bash test/thermald-test.sh
 
+      - name: keyring-test
+        run: bash test/keyring-test.sh
+
       - name: session-entry-test
         run: bash test/session-entry-test.sh
 
