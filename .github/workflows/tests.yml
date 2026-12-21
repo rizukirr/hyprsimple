@@ -183,6 +183,9 @@ jobs:
       - name: template-autorender-test
         run: bash test/template-autorender-test.sh
 
+      - name: hyprlock-theme-vars-test
+        run: bash test/hyprlock-theme-vars-test.sh
+
       - name: package-install-test
         run: bash test/package-install-test.sh
 
