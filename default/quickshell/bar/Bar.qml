@@ -192,16 +192,16 @@ PanelWindow {
         }
 
         Capsule {
-            NetworkButton {
-                id: networkButton
-                active: bar.openPanel === "network"
-                onClicked: bar.toggle("network")
-            }
-
             BluetoothButton {
                 id: bluetoothButton
                 active: bar.openPanel === "bluetooth"
                 onClicked: bar.toggle("bluetooth")
+            }
+
+            NetworkButton {
+                id: networkButton
+                active: bar.openPanel === "network"
+                onClicked: bar.toggle("network")
             }
         }
 
