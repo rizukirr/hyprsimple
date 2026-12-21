@@ -3,7 +3,7 @@ import Quickshell.Hyprland
 import qs.theme
 import qs.components
 
-// Workspace capsule. 1 to 5 are always shown, higher ones while they exist.
+// Workspace strip. 1 to 5 are always shown, higher ones while they exist.
 // Each is a dot, small and dim when empty, and an accent pill slides to the focused one.
 Rectangle {
     id: root
@@ -25,8 +25,7 @@ Rectangle {
     implicitWidth: ids.length * Theme.workspaceCell + 2 * Theme.xs
     implicitHeight: Theme.capsule
     radius: Theme.capsuleRadius
-    color: Theme.surface
-    Behavior on color { CAnim {} }
+    color: "transparent"
     Behavior on implicitWidth { Anim {} }
 
     WheelHandler {

@@ -10,7 +10,7 @@ import qs.panels
 import qs.system
 import qs.notifications
 
-// Bar flush to the top edge, a plain rectangle with capsule groups on it.
+// Bar flush to the top edge, a plain rectangle with groups of items on it.
 PanelWindow {
     id: bar
 
