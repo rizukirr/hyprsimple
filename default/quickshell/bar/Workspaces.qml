@@ -4,7 +4,7 @@ import qs.theme
 import qs.components
 
 // Workspace strip. 1 to 5 are always shown, higher ones while they exist.
-// Each is a dot, small and dim when empty, and an accent pill slides to the focused one.
+// Each shows its number, dim when empty, and an accent pill slides to the focused one.
 Rectangle {
     id: root
 
@@ -82,15 +82,11 @@ Rectangle {
                 width: Theme.workspaceCell
                 height: parent.height
 
-                Rectangle {
+                StyledText {
                     anchors.centerIn: parent
-                    width: Theme.dotSize
-                    height: Theme.dotSize
-                    radius: width / 2
+                    text: cell.modelData
+                    font.bold: cell.focused
                     color: cell.focused ? Theme.onAccent : cell.occupied ? Theme.fg : Theme.muted
-                    scale: cell.focused || cell.occupied ? 1 : 0.6
-                    Behavior on color { CAnim {} }
-                    Behavior on scale { Anim {} }
                 }
 
                 // Same height as the accent pill.

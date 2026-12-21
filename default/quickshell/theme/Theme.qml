@@ -106,7 +106,6 @@ Singleton {
     readonly property int rowHeight: 32
     readonly property int cellSize: 34
     readonly property int workspaceCell: 24
-    readonly property int dotSize: 8
     readonly property int statusSlot: 27
     readonly property int sliderHeight: 6
     readonly property int sliderHandle: 14
