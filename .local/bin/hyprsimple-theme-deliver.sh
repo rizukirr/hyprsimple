@@ -94,7 +94,7 @@ deliver_theme_configs() {
     fi
 
     # A running btop reads its config and theme again on SIGUSR2.
-    pkill -USR2 -u "$UID" -x btop 2>/dev/null
+    pkill -USR2 -u "$UID" -x btop 2>/dev/null || true
   fi
 
   # 9. Update Quickshell colors
