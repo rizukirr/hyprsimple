@@ -19,6 +19,11 @@ jobs:
         run: bash test/bar-restart-real-qs-test.sh
       - name: recording-indicator-real-qs-test
         run: bash test/recording-indicator-real-qs-test.sh
+      - name: lock-real-qs-test
+        run: bash test/lock-real-qs-test.sh
+
+      - name: lock-script-test
+        run: bash test/lock-script-test.sh
 
   suites:
     runs-on: ubuntu-latest
@@ -182,6 +187,9 @@ jobs:
 
       - name: template-autorender-test
         run: bash test/template-autorender-test.sh
+
+      - name: hyprlock-theme-vars-test
+        run: bash test/hyprlock-theme-vars-test.sh
 
       - name: package-install-test
         run: bash test/package-install-test.sh

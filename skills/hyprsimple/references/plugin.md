@@ -11,6 +11,7 @@ Start from that example, not from memory. The components a plugin can import are
 - Put everything that runs or polls in the service. A widget and a panel exist once per monitor, so a timer in a widget runs twice on two monitors.
 - Prefer events to polling: a file watcher, a D-Bus signal, or a command that streams. If you must poll, pick the slowest interval that still works.
 - Use `Theme` for every color, size and font. A literal color breaks on the next theme.
+- Wrap the widget in `Capsule` and use `StatusButton` for what sits in it. They are what the built-in bar items use, so the widget follows when hyprsimple changes how the bar looks, such as a group's background or the gaps between groups. Never draw a background, border, padding or fixed height of your own around the widget: it keeps that look after the bar changes and stands out.
 - Pass commands as argument arrays, `["cmd", "arg"]`, never as a shell string built from a value.
 - Start a program that may be missing through `env`, `["env", "cmd", "arg"]`. A `Process` whose program does not exist never calls `onExited`. `env` exits with 127 instead.
 - Decide what the widget shows when the program is missing, the network is down or there is no data yet. Hiding is often right.

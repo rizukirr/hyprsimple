@@ -2,15 +2,15 @@
 
 hl.config({
 	general = {
-		gaps_in = 5,
-		gaps_out = { top = 10, right = 10, bottom = 10, left = 10 },
-		border_size = 1,
+		gaps_in = 0,
+		gaps_out = 0,
+		border_size = 2,
 		resize_on_border = true,
 		allow_tearing = false,
 		-- layout = "dwindle",
 	},
 	decoration = {
-		rounding = 8,
+		rounding = 0,
 		active_opacity = 1.0,
 		inactive_opacity = 0.7,
 		blur = {
@@ -23,13 +23,16 @@ hl.config({
 		},
 	},
 	animations = {
-		enabled = true,
+		enabled = false,
 	},
 	master = {},
 	misc = {
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
+		-- A lock screen that crashes leaves the session locked. This lets the next
+		-- one, from hyprsimple-lock.sh, take it over and unlock it.
+		allow_session_lock_restore = true,
 		vrr = 0,
 		-- Open new windows (e.g. portal file pickers) on the active workspace
 		-- instead of the workspace their parent process was launched on.

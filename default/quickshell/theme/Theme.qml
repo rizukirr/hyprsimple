@@ -22,6 +22,7 @@ Singleton {
     // Content drawn on top of the accent.
     readonly property color onAccent: bg
     readonly property color danger: colors.danger ?? "#f7768e"
+    readonly property color warning: colors.warning ?? "#e0af68"
 
     FileView {
         id: themeFile
@@ -90,9 +91,9 @@ Singleton {
     readonly property int iconSize: 16
 
     readonly property int barHeight: 36
-    // Height of the capsule groups on the bar, their corner radius, and the radius of
-    // the hover and indicator shapes that sit inside them.
-    readonly property int capsule: 28
+    // Height of the bar items and their hover shape: the bar less 2 pixels above and below.
+    // Then the corner radius of the groups, and of the hover and indicator shapes.
+    readonly property int capsule: barHeight - 4
     readonly property int capsuleRadius: 8
     readonly property int capsuleInnerRadius: 5
     // How long the pointer rests on a bar item before its tooltip shows, and the
@@ -105,9 +106,7 @@ Singleton {
     readonly property int controlSize: 24
     readonly property int rowHeight: 32
     readonly property int cellSize: 34
-    readonly property int workspaceCell: 24
-    readonly property int dotSize: 8
-    readonly property int statusSlot: 27
+    readonly property int workspaceCell: 28
     readonly property int sliderHeight: 6
     readonly property int sliderHandle: 14
     // Room for "100%" so a slider does not resize as the number changes.

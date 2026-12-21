@@ -106,6 +106,18 @@ switch
 check "a running btop is told to reload, once" "$(grep -c -- '-USR2 .*-x btop' "$TMP/pkill.log")" "1"
 check "and only after the new theme is in place" "$(grep -c '191724' "$TMP/pkill.log")" "1"
 
+# With no btop open, pkill matches nothing and exits 1. hyprsimple-update
+# sources the delivery under set -e, so that status must not escape it.
+cp "$STUB/pkill" "$TMP/pkill.logging"
+printf '#!/bin/bash\nexit 1\n' >"$STUB/pkill"
+setup_home
+check "a closed btop does not fail a delivery run under set -e" \
+  "$(HOME="$HOME_DIR" PATH="$STUB:/usr/bin:/bin" bash -c 'set -eEo pipefail
+    source "$HOME/.local/bin/hyprsimple-theme-deliver.sh"
+    deliver_theme_configs "$HOME/.config/hypr/themes/demo" >/dev/null 2>&1
+    echo ok' 2>/dev/null)" "ok"
+cp "$TMP/pkill.logging" "$STUB/pkill"
+
 # btop writes a full config on first run, with its own default selected.
 setup_home
 mkdir -p "$HOME_DIR/.config/btop"

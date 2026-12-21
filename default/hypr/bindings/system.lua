@@ -2,7 +2,7 @@ local vars = require("default.hypr.vars")
 local home = os.getenv("HOME")
 
 hl.bind("SUPER + X",         hl.dsp.exec_cmd(home .. "/.local/bin/hypr-logout.sh"),             { description = "Logout" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("hyprlock"),                                       { description = "Lock Screen" })
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd(home .. "/.local/bin/hyprsimple-lock.sh"),                                       { description = "Lock Screen" })
 hl.bind("SUPER + ESCAPE",    hl.dsp.exec_cmd(vars.powermenu),                                   { description = "Power Menu" })
 -- Only while power-key.sh holds the key. Where it does not, logind or another
 -- program acts on the key, and a menu on top of that would be wrong. It works

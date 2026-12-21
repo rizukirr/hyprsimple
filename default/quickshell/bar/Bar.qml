@@ -10,7 +10,7 @@ import qs.panels
 import qs.system
 import qs.notifications
 
-// Bar flush to the top edge, a plain rectangle with capsule groups on it.
+// Bar flush to the top edge, a plain rectangle with groups of items on it.
 PanelWindow {
     id: bar
 
@@ -129,11 +129,11 @@ PanelWindow {
         anchors { right: rightGroup.left; rightMargin: Theme.sm; verticalCenter: parent.verticalCenter }
     }
 
-    // Status items, grouped: audio, connectivity, power.
+    // Status items: awake, battery, system, mic, volume, network, power, notifications.
     Row {
         id: rightGroup
         anchors { right: parent.right; rightMargin: Theme.barInset; verticalCenter: parent.verticalCenter }
-        spacing: Theme.sm
+        spacing: 0
 
         // Shown once a check has found something newer on this channel.
         Capsule {
@@ -146,6 +146,14 @@ PanelWindow {
                 onClicked: Quickshell.execDetached(["ghostty", "-e", "bash", "-lc",
                     "~/.local/bin/hyprsimple-update.sh; echo; read -rp 'Press enter to close '"])
             }
+        }
+
+        Capsule {
+            AwakeButton { idle: bar.idle }
+        }
+
+        Capsule {
+            BatteryButton {}
         }
 
         Capsule {
@@ -169,7 +177,9 @@ PanelWindow {
                 active: bar.openPanel === "mic"
                 onClicked: bar.toggle("mic")
             }
+        }
 
+        Capsule {
             AudioButton {
                 id: volumeButton
                 node: Pipewire.defaultAudioSink
@@ -182,16 +192,26 @@ PanelWindow {
         }
 
         Capsule {
+            BluetoothButton {
+                id: bluetoothButton
+                active: bar.openPanel === "bluetooth"
+                onClicked: bar.toggle("bluetooth")
+            }
+
             NetworkButton {
                 id: networkButton
                 active: bar.openPanel === "network"
                 onClicked: bar.toggle("network")
             }
+        }
 
-            BluetoothButton {
-                id: bluetoothButton
-                active: bar.openPanel === "bluetooth"
-                onClicked: bar.toggle("bluetooth")
+        Capsule {
+            StatusButton {
+                id: powerButton
+                icon: Theme.icon.power
+                tooltip: "Power menu"
+                active: bar.openPanel === "power"
+                onClicked: bar.toggle("power")
             }
         }
 
@@ -205,18 +225,6 @@ PanelWindow {
                 highlighted: Notifications.unread > 0
                 dim: Notifications.silent
                 onClicked: bar.toggle("notifications")
-            }
-
-            AwakeButton { idle: bar.idle }
-
-            BatteryButton {}
-
-            StatusButton {
-                id: powerButton
-                icon: Theme.icon.power
-                tooltip: "Power menu"
-                active: bar.openPanel === "power"
-                onClicked: bar.toggle("power")
             }
         }
     }
