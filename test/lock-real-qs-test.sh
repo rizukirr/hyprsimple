@@ -47,6 +47,8 @@ else fail "QML errors while loading the lock screen:"; printf '%s\n' "$errors" >
 if [[ ! -e $XDG_RUNTIME_DIR/hyprsimple-lock.locked ]]; then pass "preview mode never reports a lock"
 else fail "preview mode wrote the lock marker"; fi
 
+# Stopped here as well as on exit, so the log is complete before it is read.
+stop_qs
 if [[ $failures -eq 0 ]]; then echo "all checks passed"; exit 0; fi
 echo "--- qs log" >&2
 cat "$TMP/qs.log" >&2

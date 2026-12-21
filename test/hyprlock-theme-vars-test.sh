@@ -26,7 +26,7 @@ used_vars() {
 missing_in() {
   local rendered=$1 names=$2 name
   while IFS= read -r name; do
-    grep -q "^\\\$$name[[:space:]]*=" "$rendered" || printf '%s\n' "$name"
+    grep -q "^\\\$${name}[[:space:]]*=" "$rendered" || printf '%s\n' "$name"
   done <"$names"
   grep -o '{{[^}]*}}' "$rendered"
 }
@@ -62,7 +62,7 @@ for dir in "$REPO"/.config/hypr/themes/*/; do
   fi
   missing=$(missing_in "$rendered" "$TMP/used")
   if [[ -z $missing ]]; then pass "$name defines every lock screen colour"
-  else fail "$name leaves these undefined: $(echo $missing)"; fi
+  else fail "$name leaves these undefined: ${missing//$'\n'/ }"; fi
 done
 
 if [[ $themes -lt 5 ]]; then fail "found $themes themes, which is too few to be right"; fi
