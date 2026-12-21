@@ -8,7 +8,7 @@ Minimalist and aesthetically pleasing Hyprland dotfiles for Arch Linux. Just the
 
 The website has everything else: [installing](https://rizukirr.github.io/hyprsimple-web/docs/install), [updating](https://rizukirr.github.io/hyprsimple-web/docs/update), [every keybinding](https://rizukirr.github.io/hyprsimple-web/keys), [the scripts](https://rizukirr.github.io/hyprsimple-web/docs/scripts), [making a theme](https://rizukirr.github.io/hyprsimple-web/docs/theming), [plugins](https://rizukirr.github.io/hyprsimple-web/docs/plugins) and [the FAQ](https://rizukirr.github.io/hyprsimple-web/docs/faq). You can also try every theme there.
 
-https://github.com/user-attachments/assets/ff6dd184-f859-482e-824a-cc028b46e08d
+https://github.com/user-attachments/assets/1427c03a-8810-4f0b-899d-ee443a5f4b0c
 
 ## Install
 
