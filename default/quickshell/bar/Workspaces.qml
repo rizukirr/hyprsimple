@@ -55,7 +55,7 @@ Rectangle {
 
         x: start
         width: end - start
-        height: parent.height - 2 * Theme.xs
+        height: parent.height
         anchors.verticalCenter: parent.verticalCenter
         radius: Theme.capsuleInnerRadius
         color: Theme.accent
@@ -92,8 +92,6 @@ Rectangle {
                 // Same height as the accent pill.
                 StateLayer {
                     id: layer
-                    anchors.topMargin: Theme.xs
-                    anchors.bottomMargin: Theme.xs
                     radius: Theme.capsuleInnerRadius
                     onClicked: root.switchTo(cell.modelData)
                 }

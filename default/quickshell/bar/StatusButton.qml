@@ -21,7 +21,7 @@ Item {
     property string tooltip
     signal clicked()
 
-    implicitWidth: content.implicitWidth + Theme.statusSlot - Theme.iconSize
+    implicitWidth: Math.max(content.implicitWidth + 2 * Theme.sm, Theme.capsule)
     visible: glyph.text !== "" || caption.text !== ""
     implicitHeight: Theme.capsule
 
@@ -48,11 +48,9 @@ Item {
         }
     }
 
-    // Inset like the capsule's side padding, so the hover shape sits evenly inside the capsule.
+    // The full height of the item, so every hover shape on the bar is the same height.
     StateLayer {
         id: layer
-        anchors.topMargin: Theme.xs
-        anchors.bottomMargin: Theme.xs
         onClicked: root.clicked()
     }
 
