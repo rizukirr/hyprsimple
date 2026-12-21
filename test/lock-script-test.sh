@@ -13,6 +13,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 failures=0
 pass() { printf 'ok - %s\n' "$1"; }
+fail() { printf 'not ok - %s\n' "$1" >&2; failures=$((failures + 1)); }
 check() {
   if [[ $2 == "$3" ]]; then pass "$1"
   else printf 'not ok - %s (want %s, got %s)\n' "$1" "$3" "$2" >&2; failures=$((failures + 1)); fi
@@ -62,6 +63,13 @@ EXTRA_ARG=(--preview)
 run QS_LOCKS=0
 check "preview starts qs in preview mode" "$(count '^qs preview=1')" "1"
 check "preview never falls back to hyprlock" "$(count '^hyprlock')" "0"
+
+# Only hyprsimple-lock.sh may start hyprlock, or the fallback and the guard
+# against a second lock screen are bypassed.
+direct=$(grep -rnE '"hyprlock"|exec_cmd\("hyprlock|\|\| *hyprlock|lock_cmd *=.*hyprlock|^[[:space:]]*hyprlock([[:space:]]|$)' \
+  "$REPO/default" "$REPO/.local/bin" | grep -v '/hyprsimple-lock.sh:')
+if [[ -z $direct ]]; then pass "nothing but hyprsimple-lock.sh starts hyprlock"
+else fail "these start hyprlock directly:"; printf '%s\n' "$direct" >&2; fi
 
 if [[ $failures -eq 0 ]]; then echo "all checks passed"; exit 0; fi
 echo "$failures check(s) failed" >&2

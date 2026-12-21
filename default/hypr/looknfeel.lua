@@ -30,6 +30,9 @@ hl.config({
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
+		-- A lock screen that crashes leaves the session locked. This lets the next
+		-- one, from hyprsimple-lock.sh, take it over and unlock it.
+		allow_session_lock_restore = true,
 		vrr = 0,
 		-- Open new windows (e.g. portal file pickers) on the active workspace
 		-- instead of the workspace their parent process was launched on.

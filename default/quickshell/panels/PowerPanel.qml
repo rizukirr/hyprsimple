@@ -8,7 +8,7 @@ PopupPanel {
     id: root
 
     readonly property var actions: [
-        { name: "Lock", icon: Theme.icon.lock, command: ["hyprlock"], confirm: false },
+        { name: "Lock", icon: Theme.icon.lock, command: ["hyprsimple-lock.sh"], confirm: false },
         { name: "Suspend", icon: Theme.icon.suspend, command: ["systemctl", "suspend"], confirm: false },
         { name: "Log out", icon: Theme.icon.logout, command: ["hypr-logout.sh"], confirm: true },
         { name: "Restart", icon: Theme.icon.restart, command: ["systemctl", "reboot"], confirm: true },

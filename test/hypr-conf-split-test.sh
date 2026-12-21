@@ -67,9 +67,11 @@ cat "$REPO/default/hypr/hypridle/10-general.conf" \
   "$REPO/default/hypr/hypridle/50-suspend.conf" \
   >"$concat"
 
-# The dpms lines are the named difference. The fixture keeps the old words,
-# because the split migration recognises those exact bytes.
+# The dpms lines and the lock command are the named differences. The fixture keeps
+# the old words, because the split migration recognises those exact bytes.
 read -r -d '' hypridle_expected <<'EXPECTED'
+<     lock_cmd = pidof hyprlock || hyprlock       # avoid starting multiple hyprlock instances.
+>     lock_cmd = ~/.local/bin/hyprsimple-lock.sh   # starts nothing when a lock screen is already up.
 <     after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
 >     after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'  # to avoid having to press a key twice to turn on the display.
 <     on-timeout = hyprctl dispatch dpms off        # screen off when timeout has passed
