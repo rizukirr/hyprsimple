@@ -6,7 +6,7 @@ import qs.components
 Item {
     default property alias items: row.data
 
-    implicitWidth: row.width + 2 * Theme.xs
+    implicitWidth: row.width
     implicitHeight: Theme.capsule
 
     Row {

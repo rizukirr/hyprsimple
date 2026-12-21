@@ -133,7 +133,7 @@ PanelWindow {
     Row {
         id: rightGroup
         anchors { right: parent.right; rightMargin: Theme.barInset; verticalCenter: parent.verticalCenter }
-        spacing: Theme.sm
+        spacing: 0
 
         // Shown once a check has found something newer on this channel.
         Capsule {
