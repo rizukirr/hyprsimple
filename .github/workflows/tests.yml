@@ -22,6 +22,9 @@ jobs:
       - name: lock-real-qs-test
         run: bash test/lock-real-qs-test.sh
 
+      - name: lock-script-test
+        run: bash test/lock-script-test.sh
+
   suites:
     runs-on: ubuntu-latest
     steps:
