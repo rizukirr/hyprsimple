@@ -22,6 +22,7 @@ Singleton {
     // Content drawn on top of the accent.
     readonly property color onAccent: bg
     readonly property color danger: colors.danger ?? "#f7768e"
+    readonly property color warning: colors.warning ?? "#e0af68"
 
     FileView {
         id: themeFile

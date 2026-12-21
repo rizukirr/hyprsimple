@@ -19,6 +19,8 @@ jobs:
         run: bash test/bar-restart-real-qs-test.sh
       - name: recording-indicator-real-qs-test
         run: bash test/recording-indicator-real-qs-test.sh
+      - name: lock-real-qs-test
+        run: bash test/lock-real-qs-test.sh
 
   suites:
     runs-on: ubuntu-latest
