@@ -88,6 +88,55 @@ check "and a second run succeeds" "$?" "0"
 run "$TMP/none" "$SWAP"
 check "a home without the hyprsimple theme is left alone" "$?$([[ -e $TMP/none/.config ]] && echo touched)" "0"
 
+# --- light themes keep terminal text readable ---------------------------------------
+#
+# A see-through terminal over a bright wallpaper puts pale shapes behind pale
+# text. A light theme makes the terminal opaque in Hyprland and in ghostty, and
+# turns bold-is-bright off, since on a light theme the bright colours are lighter.
+
+for name in hyprsimple hyprsimple-light; do
+  mkdir -p "$TMP/render/$name"
+  cp "$REPO/.config/hypr/themes/$name/colors.toml" "$TMP/render/$name/"
+  [[ -f $REPO/.config/hypr/themes/$name/light.mode ]] && : >"$TMP/render/$name/light.mode"
+  HOME="$TMP/render-home" HYPRSIMPLE_PATH="$REPO" bash "$REPO/.local/bin/theme-apply-templates.sh" "$TMP/render/$name" >/dev/null 2>&1
+done
+LIGHT_LUA="$TMP/render/hyprsimple-light/generated/hyprland-colors.lua"
+DARK_LUA="$TMP/render/hyprsimple/generated/hyprland-colors.lua"
+check "a light theme's Hyprland colours make terminals opaque" "$(grep -c '^if true then$' "$LIGHT_LUA")" "1"
+check "and a dark theme's leave them see-through" "$(grep -c '^if false then$' "$DARK_LUA")" "1"
+check "no placeholder is left unrendered" "$(grep -c '{{' "$LIGHT_LUA" "$DARK_LUA" | awk -F: '{s+=$2} END {print s}')" "0"
+if command -v luac5.4 >/dev/null 2>&1 || command -v luac >/dev/null 2>&1; then
+  check "and both are valid Lua" \
+    "$("$(command -v luac5.4 || command -v luac)" -p "$LIGHT_LUA" "$DARK_LUA" && echo valid || echo invalid)" "valid"
+fi
+
+DH="$TMP/deliver"
+mkdir -p "$DH/.config/ghostty" "$DH/bin"
+printf '#!/bin/bash\nexit 0\n' >"$DH/bin/busctl"
+printf '#!/bin/bash\nexit 0\n' >"$DH/bin/pkill"
+chmod +x "$DH/bin/busctl" "$DH/bin/pkill"
+printf 'font-size = 12\nbackground-opacity = 0.9\nbold-is-bright = true\n' >"$DH/.config/ghostty/config"
+deliver() {
+  HOME="$DH" PATH="$DH/bin:$PATH" bash -c 'source "$1"; deliver_theme_configs "$2"' _ \
+    "$REPO/.local/bin/hyprsimple-theme-deliver.sh" "$TMP/render/$1" >/dev/null 2>&1
+}
+last() { grep -E "^$1 = " "$DH/.config/ghostty/config" | tail -1; }
+
+deliver hyprsimple-light
+check "ghostty is opaque on a light theme" "$(last background-opacity)" "background-opacity = 1"
+check "with bold-is-bright off" "$(last bold-is-bright)" "bold-is-bright = false"
+deliver hyprsimple-light
+check "and switching to it again writes the block once" "$(grep -c '^# hyprsimple: light theme$' "$DH/.config/ghostty/config")" "1"
+deliver hyprsimple
+check "switching to a dark theme gives back the user's opacity" "$(last background-opacity)" "background-opacity = 0.9"
+check "and the user's bold-is-bright" "$(last bold-is-bright)" "bold-is-bright = true"
+check "and keeps their other settings" "$(grep -c '^font-size = 12$' "$DH/.config/ghostty/config")" "1"
+if command -v ghostty >/dev/null 2>&1; then
+  deliver hyprsimple-light
+  check "ghostty accepts the light theme config" \
+    "$(ghostty +validate-config --config-file="$DH/.config/ghostty/config" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+fi
+
 if ((failures)); then
   printf '\n%s check(s) failed\n' "$failures" >&2
   exit 1

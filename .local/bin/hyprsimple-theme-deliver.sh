@@ -45,7 +45,9 @@ deliver_theme_configs() {
     # the shipped config promises these lines are removed and rewritten, so
     # someone who set their own theme was told it would be replaced and instead
     # kept a dead line they could no longer see taking effect.
-    grep -vE '^[[:space:]]*(background|foreground|cursor-color|cursor-text|selection-background|selection-foreground|palette|theme)[[:space:]]*=' "$GHOSTTY_CONFIG" > "$GHOSTTY_CONFIG.tmp"
+    # The light theme block written below goes too, marker and both lines.
+    sed '/^# hyprsimple: light theme$/,+2d' "$GHOSTTY_CONFIG" |
+      grep -vE '^[[:space:]]*(background|foreground|cursor-color|cursor-text|selection-background|selection-foreground|palette|theme)[[:space:]]*=' > "$GHOSTTY_CONFIG.tmp"
 
     if [[ -f "$THEME_PATH/ghostty-theme" ]]; then
       # Use Ghostty's built-in theme
@@ -53,6 +55,15 @@ deliver_theme_configs() {
     elif [[ -f "$GEN/ghostty.conf" ]]; then
       # Fallback to template-generated colors
       cat "$GEN/ghostty.conf" >> "$GHOSTTY_CONFIG.tmp"
+    fi
+
+    # A light theme gets an opaque background, so a bright wallpaper does not
+    # show through behind pale text, and bold-is-bright off, because on a light
+    # theme the bright colours are the lighter ones and bold text would fade.
+    # Later lines win in ghostty, so these override the user's values only
+    # while a light theme is active, and the next switch removes them.
+    if [[ -f "$THEME_PATH/light.mode" ]]; then
+      printf '%s\n' '# hyprsimple: light theme' 'background-opacity = 1' 'bold-is-bright = false' >> "$GHOSTTY_CONFIG.tmp"
     fi
 
     mv "$GHOSTTY_CONFIG.tmp" "$GHOSTTY_CONFIG"
