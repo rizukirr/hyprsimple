@@ -632,6 +632,53 @@ fi
 # update that first ships it.
 "$HOME/.local/bin/hyprsimple-hook.sh" post-update || true
 
+# ---- What changed --------------------------------------------------------------
+#
+# So an update says what it brought, rather than only that it ran.
+#
+# On a branch the fetch brings every commit in between, so their titles are
+# listed, merges left out since their titles name a branch rather than a change.
+# On releases the tag is fetched one commit deep and the commits in between are
+# not here, so the release's own notes are shown, from GitHub's API for the
+# origin this install pulls from. Without an answer from it, the release page is
+# named instead. Nothing is shown when HEAD did not move.
+CHANGES_SHOWN="${HYPRSIMPLE_UPDATE_CHANGES_SHOWN:-20}"
+GITHUB_API="${HYPRSIMPLE_GITHUB_API:-https://api.github.com}"
+
+show_lines() {
+  local -a lines=()
+  mapfile -t lines
+  ((${#lines[@]} > 0)) || return 1
+  local line
+  for line in "${lines[@]:0:CHANGES_SHOWN}"; do
+    echo "  $line"
+  done
+  ((${#lines[@]} > CHANGES_SHOWN)) && echo "  and $((${#lines[@]} - CHANGES_SHOWN)) more lines"
+  return 0
+}
+
+if [[ -n $PREV_COMMIT && -n $NEW_COMMIT && $PREV_COMMIT != "$NEW_COMMIT" ]]; then
+  if [[ ${target:-} == "--stable" && -n ${tag:-} ]]; then
+    # owner/repo, from an https or ssh GitHub URL. Any other host has no API to
+    # ask. HYPRSIMPLE_GITHUB_SLUG stands in for it in the suite.
+    slug=${HYPRSIMPLE_GITHUB_SLUG:-$(git -C "$HYPRSIMPLE_PATH" remote get-url origin 2>/dev/null |
+      sed -nE 's#^(https://|git@|ssh://git@)github\.com[:/]([^/]+/[^/]+)$#\2#p' | sed 's/\.git$//')}
+    if [[ -n $slug ]]; then
+      echo -e "\n${GREEN}What's new in $tag:${NC}"
+      curl -fsS --max-time 10 "$GITHUB_API/repos/$slug/releases/tags/$tag" 2>/dev/null |
+        jq -r '.body // empty' 2>/dev/null | tr -d '\r' | sed '/^[[:space:]]*$/d; s/\*\*//g' | show_lines ||
+        echo "  The notes could not be fetched."
+      echo "  https://github.com/$slug/releases/tag/$tag"
+    fi
+  elif git -C "$HYPRSIMPLE_PATH" merge-base --is-ancestor "$PREV_COMMIT" "$NEW_COMMIT" 2>/dev/null; then
+    echo -e "\n${GREEN}What changed:${NC}"
+    git -C "$HYPRSIMPLE_PATH" log --no-merges --format='- %s' "$PREV_COMMIT..$NEW_COMMIT" 2>/dev/null | show_lines ||
+      echo "  Only merges, with no changes of their own."
+  else
+    echo -e "\n${YELLOW}Moved from ${PREV_COMMIT:0:7} to ${NEW_COMMIT:0:7}, which is not a step forward, so there is no list of changes.${NC}"
+  fi
+fi
+
 # ---- Reboot owed -------------------------------------------------------------
 #
 # pacman removes the old kernel's modules when it installs a new one, so a

@@ -126,7 +126,7 @@ path = shipped-default"
 ship .config/starship.toml VGEN
 run_update
 check "a file whose header says it is generated is not reported" \
-  "$(grep -c 'hyprpaper.conf' "$CASE/out")" "0"
+  "$(grep -c 'refresh-config.sh hypr/hyprpaper.conf' "$CASE/out")" "0"
 # The same run has to still report an ordinary file, or the check above would
 # pass on a report that named nothing at all.
 check "while an ordinary config in the same update still is" \
@@ -138,7 +138,7 @@ printf 'path = my-own-theme\n' >"$FAKE_HOME/.config/hypr/hyprpaper.conf"
 ship .config/hypr/hyprpaper.conf "path = shipped-default"
 run_update
 check "the same file without that header is reported, so the header is what decides" \
-  "$(grep -c 'hyprpaper.conf' "$CASE/out")" "1"
+  "$(grep -c 'refresh-config.sh hypr/hyprpaper.conf' "$CASE/out")" "1"
 
 new_case matching
 ship .config/starship.toml V4
