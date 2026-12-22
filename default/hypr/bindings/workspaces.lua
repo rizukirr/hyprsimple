@@ -14,6 +14,12 @@ hl.bind(
 	hl.dsp.window.move({ workspace = "special:magic" }),
 	{ description = "Move to Scratchpad" }
 )
+hl.bind("SUPER + CTRL + S", hl.dsp.workspace.toggle_special("magic"), { description = "Show Scratchpad" })
+
+-- Step through workspaces from the keyboard
+hl.bind("SUPER + TAB", hl.dsp.focus({ workspace = "e+1" }), { description = "Next Workspace" })
+hl.bind("SUPER + SHIFT + TAB", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous Workspace" })
+hl.bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous" }), { description = "Last Workspace" })
 
 -- Move the whole workspace to another monitor (external display / presentations)
 hl.bind(
