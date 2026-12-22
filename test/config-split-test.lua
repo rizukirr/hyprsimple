@@ -44,8 +44,12 @@ local function stub_hl()
 			exec_cmd = noop,
 			focus = noop,
 			layout = noop,
-			window = { close = noop, drag = noop, float = noop, move = noop, resize = noop },
-			workspace = { move = noop },
+			window = {
+				alter_zorder = noop, bring_to_top = noop, center = noop, close = noop, cycle_next = noop,
+				drag = noop, float = noop, fullscreen = noop, move = noop, pin = noop, resize = noop, swap = noop,
+			},
+			workspace = { move = noop, toggle_special = noop },
+			group = { next = noop, prev = noop, toggle = noop },
 		},
 	}
 end

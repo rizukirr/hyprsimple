@@ -52,8 +52,10 @@ hl = {
   exec_cmd = rec("exec_cmd"), gesture = rec("gesture"), layer_rule = rec("layer_rule"),
   monitor = rec("monitor"), on = rec("on"), window_rule = rec("window_rule"),
   dsp = { exec_cmd = rec("d"), focus = rec("d"), layout = rec("d"),
-          window = ns({"close","drag","float","move","resize"}),
-          workspace = ns({"move"}) },
+          window = ns({"alter_zorder","bring_to_top","center","close","cycle_next","drag",
+                       "float","fullscreen","move","pin","resize","swap"}),
+          workspace = ns({"move","toggle_special"}),
+          group = ns({"next","prev","toggle"}) },
 }
 local root = assert(os.getenv("ROOT"))
 local install = assert(os.getenv("INSTALL"))
