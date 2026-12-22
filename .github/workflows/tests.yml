@@ -282,6 +282,9 @@ jobs:
       - name: update-check-retry-test
         run: bash test/update-check-retry-test.sh
 
+      - name: pkg-drop-test
+        run: bash test/pkg-drop-test.sh
+
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh
 

@@ -78,6 +78,7 @@ A migration is a bash file in `migrations/` that `.local/bin/hyprsimple-migrate.
 - Most machines do not need what it does. Test for the condition first and `exit 0` when there is nothing to do, before any `sudo`.
 - After exit 0 there is no second chance, so check the result before returning it. After a failure every step runs again, so every step has to be safe to repeat.
 - To replace a file the user owns under `~/.config`, call `.local/bin/hyprsimple-refresh-config.sh` with the path. It keeps a backup and shows the diff. A migration that copies over the file directly throws the user's edits away.
+- To remove a package hyprsimple no longer ships, take it out of `packages.txt` or `aur-packages.txt` and call `.local/bin/hyprsimple-pkg-drop.sh` with its name. It skips a package that is not installed, keeps one another installed package still needs, and removes the rest with `pacman -Rs`, so a config file the user edited survives as a `.pacsave`. It fails when pacman does, so the migration runs again on the next update.
 
 `install.sh` marks every migration as done on a fresh install, in the loop that begins `for migration in "$HYPRSIMPLE_PATH/migrations"`. A new install therefore never runs your migration, and has to get the same result from `install.sh` or from the shipped files. Change both, or new installs and updated ones diverge.
 
