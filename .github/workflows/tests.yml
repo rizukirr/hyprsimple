@@ -270,6 +270,9 @@ jobs:
       - name: hyprsimple-theme-test
         run: bash test/hyprsimple-theme-test.sh
 
+      - name: hyprsimple-light-theme-test
+        run: bash test/hyprsimple-light-theme-test.sh
+
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh
 
