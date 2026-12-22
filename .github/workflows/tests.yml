@@ -279,6 +279,9 @@ jobs:
       - name: default-apps-test
         run: bash test/default-apps-test.sh
 
+      - name: update-check-retry-test
+        run: bash test/update-check-retry-test.sh
+
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh
 

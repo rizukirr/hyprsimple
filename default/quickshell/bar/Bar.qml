@@ -9,6 +9,7 @@ import qs.components
 import qs.panels
 import qs.system
 import qs.notifications
+import "updateSchedule.js" as UpdateSchedule
 
 // Bar flush to the top edge, a plain rectangle with groups of items on it.
 PanelWindow {
@@ -45,6 +46,10 @@ PanelWindow {
     // nothing. Left as it was when origin could not be asked.
     property string updateAvailable: ""
 
+    // Checks in a row that got no answer from origin, which sets how soon the
+    // next one runs. See updateSchedule.js.
+    property int updateCheckFailures: 0
+
     Process {
         id: updateCheck
         command: [Quickshell.env("HOME") + "/.local/bin/hyprsimple-update.sh", "--check"]
@@ -52,6 +57,9 @@ PanelWindow {
         onExited: exitCode => {
             if (exitCode === 0) bar.updateAvailable = updateCheckOut.text.trim()
             else if (exitCode === 1) bar.updateAvailable = ""
+            bar.updateCheckFailures = (exitCode === 0 || exitCode === 1) ? 0 : bar.updateCheckFailures + 1
+            updateTimer.interval = UpdateSchedule.nextCheckMs(bar.updateCheckFailures)
+            updateTimer.restart()
         }
     }
 
@@ -61,15 +69,13 @@ PanelWindow {
         updateCheck.running = true
     }
 
-    // A minute after the bar starts, then every six hours.
+    // A minute after the bar starts. Each check then sets when the next one runs:
+    // six hours after an answer, sooner after a check that got none.
     Timer {
+        id: updateTimer
         interval: 60 * 1000
         running: true
-        repeat: true
-        onTriggered: {
-            interval = 6 * 60 * 60 * 1000
-            updateCheck.running = true
-        }
+        onTriggered: updateCheck.running = true
     }
 
     Row {
