@@ -1224,6 +1224,11 @@ echo ""
 echo "Log saved to $INSTALL_LOG"
 echo ""
 
+# Which app opens links, folders, images and PDFs, where none is chosen yet.
+echo -e "${YELLOW}Setting default apps...${NC}"
+"$HOME/.local/bin/hyprsimple-default-apps.sh" || true
+echo ""
+
 # A warning rather than a failed install, as with the network below.
 echo -e "${YELLOW}Setting the Wi-Fi country...${NC}"
 "$HOME/.local/bin/hyprsimple-wifi-country.sh" || true
