@@ -131,8 +131,8 @@ hl.config({
   },
 })
 
--- Gestures (currently disabled; uncomment to enable workspace swipe)
--- hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+-- Swipe three fingers sideways on a touchpad to change workspace.
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- Per-device tweak (preserved from input.conf)
 hl.device({
