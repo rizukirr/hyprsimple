@@ -276,6 +276,9 @@ jobs:
       - name: window-basics-test
         run: bash test/window-basics-test.sh
 
+      - name: default-apps-test
+        run: bash test/default-apps-test.sh
+
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh
 
