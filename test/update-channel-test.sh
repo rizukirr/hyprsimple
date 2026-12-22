@@ -194,6 +194,50 @@ check "an unknown option fails" "$(rc)" 1
 run_update --help
 check "--help exits 0" "$(rc)" 0
 
+# --- what an update says it brought ------------------------------------------
+#
+# On a branch, the titles of the commits it pulled in. On releases, which fetch
+# one commit deep, the release notes from GitHub's API, here a file:// stand-in
+# named through HYPRSIMPLE_GITHUB_API and HYPRSIMPLE_GITHUB_SLUG.
+
+run_update main
+check "a move to a commit that is not newer says there is no list" \
+  "$(grep -c 'which is not a step forward, so there is no list of changes' "$TMP/out")" "1"
+
+commit_version 0.9.0-dev
+git -C "$WORK" push -q origin main
+run_update
+check "a branch update lists what it brought" "$(grep -c '^  - version 0.9.0-dev$' "$TMP/out")" "1"
+check "under one heading" "$(grep -c 'What changed:' "$TMP/out")" "1"
+run_update
+check "an update that moved nothing lists nothing" "$(grep -c 'What changed:' "$TMP/out")" "0"
+
+API="$TMP/api/repos/me/hs/releases/tags"
+mkdir -p "$API"
+commit_version 0.9.0
+git -C "$WORK" tag v0.9.0
+git -C "$WORK" push -q origin main --tags
+printf '{"body": "**New**\\r\\n\\r\\n- A thing you can see\\r\\n"}\n' >"$API/v0.9.0"
+HYPRSIMPLE_GITHUB_SLUG=me/hs HYPRSIMPLE_GITHUB_API="file://$TMP/api" run_update --stable
+check "a release update shows the release's notes" "$(grep -c '^  - A thing you can see$' "$TMP/out")" "1"
+check "under the release's name" "$(grep -c "What's new in v0.9.0:" "$TMP/out")" "1"
+check "with a link to them" "$(grep -c '^  https://github.com/me/hs/releases/tag/v0.9.0$' "$TMP/out")" "1"
+
+commit_version 0.9.1
+git -C "$WORK" tag v0.9.1
+git -C "$WORK" push -q origin main --tags
+HYPRSIMPLE_GITHUB_SLUG=me/hs HYPRSIMPLE_GITHUB_API="file://$TMP/api" run_update
+check "notes that cannot be fetched do not fail the update" "$(rc)" "0"
+check "and say so" "$(grep -c 'The notes could not be fetched.' "$TMP/out")" "1"
+check "still with the link" "$(grep -c '^  https://github.com/me/hs/releases/tag/v0.9.1$' "$TMP/out")" "1"
+
+commit_version 0.9.2
+git -C "$WORK" tag v0.9.2
+git -C "$WORK" push -q origin main --tags
+run_update
+check "an origin that is not on GitHub gets no notes section" "$(grep -c "What's new" "$TMP/out")" "0"
+check "and the update still lands" "$(installed_version)" "0.9.2"
+
 # --- the shrink must survive all of it --------------------------------------
 check "the install is still shallow" "$(git -C "$INSTALL" rev-parse --is-shallow-repository)" true
 
