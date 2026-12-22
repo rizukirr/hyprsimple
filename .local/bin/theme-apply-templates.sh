@@ -68,6 +68,9 @@ while IFS='=' read -r key value; do
   fi
 done <"$COLORS_FILE" >"$sed_script"
 
+# Whether the theme is light, as a Lua boolean, for settings that differ by mode.
+printf 's|{{ light }}|%s|g\n' "$([[ -f $THEME_DIR/light.mode ]] && echo true || echo false)" >>"$sed_script"
+
 # A surface to sit text on, for the capsules on the bar.
 #
 # Those used colour0 directly, which is the terminal's black. On a dark theme

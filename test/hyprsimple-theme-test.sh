@@ -27,7 +27,7 @@ MIGRATION=$(grep -l "Add the hyprsimple theme" "$REPO"/migrations/*.sh | head -1
 # --- the theme itself -----------------------------------------------------------
 
 check "the theme ships with its colours" "$([[ -f $THEME/colors.toml ]] && echo yes || echo no)" "yes"
-check "and its three wallpapers" "$(find "$THEME/backgrounds" -maxdepth 1 -type f | wc -l | tr -d ' ')" "3"
+check "and its four wallpapers" "$(find "$THEME/backgrounds" -maxdepth 1 -type f | wc -l | tr -d ' ')" "4"
 check "and is dark, so it carries no light.mode" "$([[ -e $THEME/light.mode ]] && echo yes || echo no)" "no"
 check "its background is Hypri's base colour" "$(grep -c '^background = "#0B0F19"$' "$THEME/colors.toml")" "1"
 check "and its accent the cyan of her headphones" "$(grep -c '^accent = "#38BDF8"$' "$THEME/colors.toml")" "1"
@@ -62,7 +62,7 @@ check "it succeeds" "$?" "0"
 check "and adds the theme" \
   "$(cmp -s "$THEME/colors.toml" "$h/.config/hypr/themes/hyprsimple/colors.toml" && echo same || echo different)" "same"
 check "with its wallpapers" \
-  "$(find "$h/.config/hypr/themes/hyprsimple/backgrounds" -maxdepth 1 -type f | wc -l | tr -d ' ')" "3"
+  "$(find "$h/.config/hypr/themes/hyprsimple/backgrounds" -maxdepth 1 -type f | wc -l | tr -d ' ')" "4"
 check "and its icon theme" \
   "$(cat "$h/.config/hypr/themes/hyprsimple/icon-theme")" "$(cat "$THEME/icon-theme")"
 check "leaving the other themes alone" "$(cat "$h/.config/hypr/themes/nord/colors.toml")" "mine"
