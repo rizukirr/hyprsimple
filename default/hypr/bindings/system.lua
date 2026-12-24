@@ -17,11 +17,11 @@ hl.bind("switch:Lid Switch", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-monitor
 hl.bind("SUPER + CTRL + V",  hl.dsp.exec_cmd(home .. "/.local/bin/toggle-virtual-mirror.sh"),   { description = "Toggle Virtual Mirror" })
 hl.bind("SUPER + N",         hl.dsp.exec_cmd(home .. "/.local/bin/toggle-nightlight.sh"),       { description = "Toggle Nightlight" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-idle.sh"),             { description = "Toggle Idle Prevention" })
-hl.bind("SUPER + D",         hl.dsp.exec_cmd(home .. "/.local/bin/notification-dismiss.sh"),    { description = "Dismiss Notifications" })
+hl.bind("SUPER + D",         hl.dsp.exec_cmd(vars.barPanel .. "defaults"),                      { description = "Default apps (panel)" })
 hl.bind("SUPER + S",         hl.dsp.exec_cmd(vars.barPanel .. "volume"),                        { description = "Sound (panel: volume and output device)" })
 -- The panels that only had a button on the bar. A SHIFT or ALT one sits beside
--- the key it is related to: N is the nightlight, B the browser, D dismisses
--- notifications and S is the speaker.
+-- the key it is related to: N is the nightlight, B the browser, D the
+-- default apps and S is the speaker.
 hl.bind("SUPER + ALT + S",   hl.dsp.exec_cmd(vars.barPanel .. "mic"),                           { description = "Microphone (panel: level and input device)" })
 hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(vars.barPanel .. "network"),                       { description = "Network (panel)" })
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(vars.barPanel .. "bluetooth"),                     { description = "Bluetooth (panel)" })

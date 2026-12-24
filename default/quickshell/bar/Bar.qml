@@ -324,6 +324,12 @@ PanelWindow {
         stats: bar.stats
     }
 
+    DefaultAppsPanel {
+        bar: bar
+        name: "defaults"
+        anchorItem: systemButton
+    }
+
     AudioPanel {
         bar: bar
         name: "mic"

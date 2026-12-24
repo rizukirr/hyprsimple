@@ -112,7 +112,7 @@ done
 : >"$TMP/calls"
 CALLS="$TMP/calls" HOME="$TMP/dismiss-home" HYPRSIMPLE_PATH="$TMP/install" PATH="$STUB" \
   "$BASH_BIN" "$REPO/.local/bin/notification-dismiss.sh" >/dev/null 2>&1
-check "SUPER + D asks the bar to dismiss the notifications" \
+check "notification-dismiss.sh asks the bar to dismiss the notifications" \
   "$(cat "$TMP/calls")" "qs -p $TMP/install/default/quickshell ipc call bar dismissNotifications"
 
 # ---- the migration --------------------------------------------------------------

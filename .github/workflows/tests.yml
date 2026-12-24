@@ -21,6 +21,8 @@ jobs:
         run: bash test/recording-indicator-real-qs-test.sh
       - name: lock-real-qs-test
         run: bash test/lock-real-qs-test.sh
+      - name: default-apps-panel-real-qs-test
+        run: bash test/default-apps-panel-real-qs-test.sh
 
       - name: lock-script-test
         run: bash test/lock-script-test.sh
