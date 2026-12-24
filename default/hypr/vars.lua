@@ -2,7 +2,9 @@
 -- table of the same keys from ~/.config/hypr/vars.lua, which is merged over
 -- these defaults. Adding a key here reaches every user without a migration.
 local M = {}
-M.terminal = "ghostty"
+-- The terminal xdg-terminal-exec picks from ~/.config/xdg-terminals.list, which
+-- hyprsimple-default-apps.sh sets to Ghostty when the file does not exist.
+M.terminal = "xdg-terminal-exec"
 -- The browser and file manager keys open the system's default app for links and
 -- folders, the same one a clicked link or folder opens, and fall back to the
 -- app hyprsimple installs when none is set.

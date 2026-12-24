@@ -82,7 +82,7 @@ check("user value wins", v.terminal, "kitty")
 check("unset key keeps the default", v.browser, (os.getenv("HOME") or "") .. "/.local/bin/hyprsimple-launch-default.sh x-scheme-handler/https firefox")
 
 local v2 = fresh_vars(nil)
-check("absent user vars yields defaults", v2.terminal, "ghostty")
+check("absent user vars yields defaults", v2.terminal, "xdg-terminal-exec")
 
 -- A user file that raises must degrade to the defaults, not kill the session.
 for k in pairs(package.loaded) do
@@ -95,7 +95,7 @@ package.preload["hypr.vars"] = function()
 end
 local ok3, v3 = pcall(require, "default.hypr.vars")
 check("broken user vars does not raise", ok3, true)
-check("broken user vars yields defaults", ok3 and v3.terminal, "ghostty")
+check("broken user vars yields defaults", ok3 and v3.terminal, "xdg-terminal-exec")
 package.preload["hypr.vars"] = nil
 
 -- ---- every default module loads under a stubbed hl ----------------------

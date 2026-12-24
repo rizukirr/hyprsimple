@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Set which app opens links, folders, images and PDFs, where you have not chosen
-# one yet.
+# Set which app opens links, folders, images and PDFs, and which terminal the
+# terminal key opens, where you have not chosen one yet.
 #
 # Without a choice, a link or a file opens in whichever installed app happens to
 # claim its type, which on a machine with a few apps installed can be a design
@@ -13,6 +13,10 @@
 # you picked stays picked, and so is a type whose app is not installed. To
 # change one later, edit ~/.config/mimeapps.list, or run
 # `xdg-mime default <app>.desktop <type>`.
+#
+# The terminal is Ghostty, written to ~/.config/xdg-terminals.list only when
+# that file does not exist. To pick another, put its desktop file name, such as
+# kitty.desktop, on the first line.
 #
 # Safe to run again. Exits 1 only when the file could not be written.
 
@@ -44,6 +48,17 @@ installed() {
   return 1
 }
 
+# The terminal. No MIME type names one, so the terminal key runs
+# xdg-terminal-exec, which reads a list of its own. It is written only when
+# there is none, so a terminal you picked stays.
+TERMINALS="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list"
+if [[ ! -e $TERMINALS ]] && installed com.mitchellh.ghostty.desktop; then
+  mkdir -p "$(dirname "$TERMINALS")" || exit 1
+  echo com.mitchellh.ghostty.desktop >"$TERMINALS" || exit 1
+  echo "  Set Ghostty as the terminal in $TERMINALS."
+  terminal_set=1
+fi
+
 # The types the user's list already sets, in its [Default Applications] section.
 chosen=$(awk '
   /^\[/ { section = $0; next }
@@ -59,7 +74,7 @@ for pair in "${DEFAULTS[@]}"; do
 done
 
 if ((${#add[@]} == 0)); then
-  echo "  Every default is already set, so nothing changed."
+  [[ -n ${terminal_set:-} ]] || echo "  Every default is already set, so nothing changed."
   exit 0
 fi
 
