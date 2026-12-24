@@ -324,10 +324,12 @@ PanelWindow {
         stats: bar.stats
     }
 
+    // Under the clock, in the middle, like the other panels that are not about
+    // one bar button.
     DefaultAppsPanel {
         bar: bar
         name: "defaults"
-        anchorItem: systemButton
+        anchorItem: clock
     }
 
     AudioPanel {
