@@ -52,8 +52,6 @@ setopt share_history
 # grep is grep and rg is rg. Both are installed, and each keeps the flags its
 # own documentation describes.
 alias ls='lsd'
-alias ffile='~/.local/bin/search.sh'
-alias fany='~/.local/bin/search-by-keyword.sh'
 
 # networking
 alias wifi='~/.local/bin/wifi.sh'

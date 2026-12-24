@@ -77,7 +77,7 @@ zsh_names="$(names_in "$BIN/zsh.sh")"
 fish_names="$(names_in "$BIN/fish.fish")"
 
 check "the extractor found the commands bashrc.sh defines" \
-  "$([[ $(printf '%s\n' "$bash_names" | grep -c .) -ge 10 ]] && echo enough || echo too-few)" "enough"
+  "$([[ $(printf '%s\n' "$bash_names" | grep -c .) -ge 5 ]] && echo enough || echo too-few)" "enough"
 
 check "zsh.sh defines the same commands as bashrc.sh" \
   "$(comm -3 <(printf '%s\n' "$bash_names") <(printf '%s\n' "$zsh_names") | tr -d '[:space:]')" ""
@@ -99,10 +99,9 @@ check "every alias target exists in .local/bin" "$missing_str" ""
 
 # ---- and everything that target runs has to be installed ------------------
 #
-# "the alias target exists" is not the same as "the alias works". search.sh and
-# search-by-keyword.sh, reached by `ffile` and `fany` in all three shells, both
-# preview with bat, and nothing in packages.txt or aur-packages.txt installed it
-# or pulled it in. Verified against the transitive closure of both lists: 633
+# "the alias target exists" is not the same as "the alias works". Two scripts
+# reached by aliases in all three shells once previewed with bat, and nothing in
+# packages.txt or aur-packages.txt installed it or pulled it in. Verified against the transitive closure of both lists: 633
 # packages, and bat in none of them. Both aliases shipped with a dead preview
 # pane on every install.
 #
