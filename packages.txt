@@ -9,6 +9,8 @@ hyprpolkitagent
 hyprshot
 hyprsunset
 xdg-desktop-portal-hyprland
+xdg-utils
+xdg-terminal-exec
 
 # UI/Menu/Status
 quickshell

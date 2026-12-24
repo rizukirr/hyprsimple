@@ -17,7 +17,12 @@ SidePanel {
     focusTarget: picker.inputItem
 
     // The entry list reorders itself when an app starts, so it is always re-sorted here.
-    readonly property var apps: DesktopEntries.applications.values.filter(app => !app.noDisplay && app.name !== "")
+    readonly property var apps: DesktopEntries.applications.values.filter(app => !app.noDisplay && app.name !== "").concat(panels)
+    // Bar panels that are found by searching for them like an app. panel names
+    // the one opened in place of starting a program.
+    readonly property var panels: [
+        { id: "hyprsimple-default-apps", name: "Default apps", genericName: "Settings", comment: "Choose the browser, file manager, terminal and viewers", keywords: ["browser", "terminal", "file manager", "image viewer", "pdf", "mime"], icon: "preferences-desktop-default-applications", panel: "defaults" }
+    ]
     readonly property var results: Search.results(apps, picker.text, Launches.launches)
 
     // Closed first, so the drawer is already leaving when the app's window arrives.
@@ -25,6 +30,10 @@ SidePanel {
         if (!app) return
         dismiss()
         Launches.record(app.id)
+        if (app.panel) {
+            panel.bar.toggle(app.panel)
+            return
+        }
         // Through uwsm, so the app runs in the session's own scope like one started by a keybinding.
         Quickshell.execDetached(["uwsm", "app", "--", app.id + ".desktop"])
     }

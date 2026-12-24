@@ -149,7 +149,7 @@ PanelWindow {
                 icon: Theme.icon.update
                 highlighted: true
                 tooltip: `Update available: ${bar.updateAvailable}. Click to update`
-                onClicked: Quickshell.execDetached(["ghostty", "-e", "bash", "-lc",
+                onClicked: Quickshell.execDetached(["xdg-terminal-exec", "bash", "-lc",
                     "~/.local/bin/hyprsimple-update.sh; echo; read -rp 'Press enter to close '"])
             }
         }
@@ -322,6 +322,12 @@ PanelWindow {
         name: "system"
         anchorItem: systemButton
         stats: bar.stats
+    }
+
+    DefaultAppsPanel {
+        bar: bar
+        name: "defaults"
+        anchorItem: systemButton
     }
 
     AudioPanel {

@@ -192,4 +192,15 @@ PopupPanel {
         detail: `${root.stats.gpu?.memoryUsedMiB ?? 0} / ${root.stats.gpu?.memoryTotalMiB ?? 0} MiB`
         value: root.stats.gpu ? root.stats.gpu.memoryUsedMiB / root.stats.gpu.memoryTotalMiB : 0
     }
+
+    ListRow {
+        width: parent.width
+        icon: Theme.icon.settings
+        title: "Default apps"
+        trailing: Icon {
+            text: Theme.icon.right
+            color: Theme.muted
+        }
+        onClicked: root.bar.toggle("defaults")
+    }
 }

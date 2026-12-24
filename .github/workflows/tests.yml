@@ -21,6 +21,8 @@ jobs:
         run: bash test/recording-indicator-real-qs-test.sh
       - name: lock-real-qs-test
         run: bash test/lock-real-qs-test.sh
+      - name: default-apps-panel-real-qs-test
+        run: bash test/default-apps-panel-real-qs-test.sh
 
       - name: lock-script-test
         run: bash test/lock-script-test.sh
@@ -284,6 +286,8 @@ jobs:
 
       - name: pkg-drop-test
         run: bash test/pkg-drop-test.sh
+      - name: launch-default-test
+        run: bash test/launch-default-test.sh
 
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh

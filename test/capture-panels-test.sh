@@ -207,7 +207,7 @@ printf '%s\n' "$*" >>"$NOTIFY_LOG"
 [[ $* == *"-A "* ]] && printf '%s\n' "${NOTIFY_CLICK:-}"
 exit 0
 STUBEOF
-cat >"$PBIN/swayimg" <<'STUBEOF'
+cat >"$PBIN/xdg-open" <<'STUBEOF'
 #!/bin/bash
 printf '%s\n' "$*" >"$VIEWED"
 STUBEOF
@@ -315,7 +315,7 @@ check "and is not left frozen" "$(freeze_left_running)" "gone"
 
 # A click on the notification.
 pick "100,100 400x300" default
-check "a click on the notification opens the picture in swayimg" "$(cat "$PICK/viewed")" "$(shots)"
+check "a click on the notification opens the picture in the default image viewer" "$(cat "$PICK/viewed")" "$(shots)"
 
 # The boxes slurp can snap to.
 check "slurp is offered both monitors, the rotated and scaled one in layout size" \

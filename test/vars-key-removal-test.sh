@@ -29,7 +29,7 @@ VARS="$REPO/default/hypr/vars.lua"
 # ---- the fallback -------------------------------------------------------
 
 check "a key vars.lua does set returns its value" \
-  "$(lua -e "io.write(dofile('$VARS').terminal)")" "ghostty"
+  "$(lua -e "io.write(dofile('$VARS').terminal)")" "xdg-terminal-exec"
 
 check "a key vars.lua does not set returns a string, not nil" \
   "$(lua -e "io.write(type(dofile('$VARS').notAKeyAnyoneShips))")" "string"

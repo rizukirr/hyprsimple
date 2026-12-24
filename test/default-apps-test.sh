@@ -26,7 +26,7 @@ check() {
 # Installed apps, as desktop files in a directory of their own.
 APPS="$TMP/apps"
 mkdir -p "$APPS"
-for app in firefox org.gnome.Nautilus swayimg; do : >"$APPS/$app.desktop"; done
+for app in firefox org.gnome.Nautilus swayimg com.mitchellh.ghostty; do : >"$APPS/$app.desktop"; done
 
 run() { HOME="$1" XDG_CONFIG_HOME="" HYPRSIMPLE_APPS_DIRS="$APPS" bash "$SCRIPT" >"$TMP/out" 2>&1; }
 value() { awk -F= -v t="$2" '/^\[/{s=$0;next} s=="[Default Applications]" && $1==t {print $2}' "$1/.config/mimeapps.list"; }
@@ -40,6 +40,7 @@ check "links open in Firefox" "$(value "$h" x-scheme-handler/https)" "firefox.de
 check "PDFs open in Firefox" "$(value "$h" application/pdf)" "firefox.desktop"
 check "folders open in Nautilus" "$(value "$h" inode/directory)" "org.gnome.Nautilus.desktop"
 check "PNGs open in swayimg" "$(value "$h" image/png)" "swayimg.desktop"
+check "the terminal is Ghostty" "$(cat "$h/.config/xdg-terminals.list")" "com.mitchellh.ghostty.desktop"
 before=$(cat "$h/.config/mimeapps.list")
 run "$h"
 check "a second run changes nothing" "$(cat "$h/.config/mimeapps.list")" "$before"
@@ -73,6 +74,19 @@ run "$h"
 check "a section is added where the list had none" "$(value "$h" text/html)" "firefox.desktop"
 check "after what was there" "$(head -1 "$h/.config/mimeapps.list")" "[Added Associations]"
 
+# --- a terminal the user chose -----------------------------------------------------
+
+h="$TMP/term"; mkdir -p "$h/.config"
+echo kitty.desktop >"$h/.config/xdg-terminals.list"
+run "$h"
+check "a terminal list the user wrote is kept" "$(cat "$h/.config/xdg-terminals.list")" "kitty.desktop"
+
+h="$TMP/termonly"; mkdir -p "$h/.config"
+cp "$TMP/empty/.config/mimeapps.list" "$h/.config/"
+run "$h"
+check "a home with every type set still gets a terminal" "$(cat "$h/.config/xdg-terminals.list")" "com.mitchellh.ghostty.desktop"
+check "and does not claim nothing changed" "$(grep -c 'nothing changed' "$TMP/out")" "0"
+
 # --- an app that is not installed ---------------------------------------------------
 
 h="$TMP/noimg"; mkdir -p "$h"
@@ -80,6 +94,11 @@ rm "$APPS/swayimg.desktop"
 run "$h"
 check "a type whose app is missing is left unset" "$(value "$h" image/png)" ""
 check "while the others are set" "$(value "$h" inode/directory)" "org.gnome.Nautilus.desktop"
+h="$TMP/noterm"; mkdir -p "$h"
+rm "$APPS/com.mitchellh.ghostty.desktop"
+run "$h"
+check "no terminal list is written when Ghostty is missing" "$([[ -e $h/.config/xdg-terminals.list ]] && echo written || echo absent)" "absent"
+: >"$APPS/com.mitchellh.ghostty.desktop"
 : >"$APPS/swayimg.desktop"
 
 # --- a symlinked list ----------------------------------------------------------------
@@ -93,16 +112,17 @@ check "and is written through" "$(grep -c '^image/png=swayimg.desktop$' "$h/dotf
 
 # --- who runs it ------------------------------------------------------------------------
 
-MIGRATION=$(grep -l 'hyprsimple-default-apps.sh' "$REPO"/migrations/*.sh | head -1)
-if [[ -z $MIGRATION ]]; then
-  fail "no migration runs it"
-else
-  check "a migration runs it, and says so first" "$(head -1 "$MIGRATION" | grep -c '^echo ')" "1"
-  h="$TMP/migrated"; mkdir -p "$h"
+mapfile -t MIGRATIONS < <(grep -l 'hyprsimple-default-apps.sh' "$REPO"/migrations/*.sh)
+check "two migrations run it, the second for the terminal" "${#MIGRATIONS[@]}" "2"
+for MIGRATION in "${MIGRATIONS[@]}"; do
+  name=$(basename "$MIGRATION")
+  check "$name says what it does first" "$(head -1 "$MIGRATION" | grep -c '^echo ')" "1"
+  h="$TMP/migrated-$name"; mkdir -p "$h"
   HOME="$h" XDG_CONFIG_HOME="" HYPRSIMPLE_PATH="$REPO" HYPRSIMPLE_APPS_DIRS="$APPS" bash "$MIGRATION" >/dev/null 2>&1
-  check "and it succeeds" "$?" "0"
-  check "setting the defaults" "$(value "$h" inode/directory)" "org.gnome.Nautilus.desktop"
-fi
+  check "$name succeeds" "$?" "0"
+  check "$name sets the defaults" "$(value "$h" inode/directory)" "org.gnome.Nautilus.desktop"
+  check "$name sets the terminal" "$(cat "$h/.config/xdg-terminals.list")" "com.mitchellh.ghostty.desktop"
+done
 check "install.sh runs it on a new install" \
   "$(grep -c '"$HOME/.local/bin/hyprsimple-default-apps.sh"' "$REPO/install.sh")" "1"
 
