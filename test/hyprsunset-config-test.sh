@@ -86,7 +86,13 @@ else
   verdict() {
     local dir="$TMP/xdg-$RANDOM"; mkdir -p "$dir/hypr"
     cp "$1" "$dir/hypr/hyprsunset.conf"
-    timeout 4 env XDG_CONFIG_HOME="$dir" hyprsunset >"$dir/out" 2>&1 &
+    # Its own runtime directory too. hyprsunset makes its control socket under
+    # $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE, which in a session is
+    # the path the real one listens on. Run there, this copy replaced that
+    # socket and left a dead file when it exited, so the nightlight key could
+    # not reach the real hyprsunset until it was restarted.
+    mkdir -p "$dir/run"; chmod 700 "$dir/run"
+    timeout 4 env XDG_CONFIG_HOME="$dir" XDG_RUNTIME_DIR="$dir/run" hyprsunset >"$dir/out" 2>&1 &
     local pid=$! waited=0
     # Wait for the verdict rather than for a fixed two seconds. Four of these
     # in one suite made the sweep noticeably slower, and a fixed sleep is both
