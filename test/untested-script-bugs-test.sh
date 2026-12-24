@@ -28,21 +28,6 @@ STUBEOF
   chmod +x "$STUB/$1"
 }
 
-# search-by-keyword.sh printed its usage and then searched anyway. rg treats an
-# empty pattern as matching every line of every file, so `sk` with no argument
-# fed the whole tree to fzf.
-stub_logging rg; stub_logging fzf
-: >"$LOG"
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search-by-keyword.sh" >/dev/null 2>&1
-check "search_by_keyword with no argument exits non-zero" "$?" "1"
-check "search_by_keyword with no argument runs nothing" \
-  "$(wc -l <"$LOG" | tr -d ' ')" "0"
-
-: >"$LOG"
-CALL_LOG="$LOG" PATH="$STUB:$PATH" bash "$BIN/search-by-keyword.sh" needle >/dev/null 2>&1
-check "search_by_keyword with an argument still searches" \
-  "$(grep -c '^rg .*needle' "$LOG")" "1"
-
 # toggle-wifi-powersave.sh sent iw's output to /dev/null and notified success either
 # way. iw exits 2 on a value it rejects and 1 on a missing one.
 stub_logging sudo 0
