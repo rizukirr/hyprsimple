@@ -284,6 +284,8 @@ jobs:
 
       - name: pkg-drop-test
         run: bash test/pkg-drop-test.sh
+      - name: launch-default-test
+        run: bash test/launch-default-test.sh
 
       - name: fastfetch-logo-test
         run: bash test/fastfetch-logo-test.sh

@@ -79,7 +79,7 @@ end
 
 local v = fresh_vars({ terminal = "kitty" })
 check("user value wins", v.terminal, "kitty")
-check("unset key keeps the default", v.browser, "firefox --enable-features=UseOzonePlatform --ozone-platform=wayland")
+check("unset key keeps the default", v.browser, (os.getenv("HOME") or "") .. "/.local/bin/hyprsimple-launch-default.sh x-scheme-handler/https firefox")
 
 local v2 = fresh_vars(nil)
 check("absent user vars yields defaults", v2.terminal, "ghostty")

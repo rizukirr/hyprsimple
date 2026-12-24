@@ -3,14 +3,18 @@
 -- these defaults. Adding a key here reaches every user without a migration.
 local M = {}
 M.terminal = "ghostty"
-M.fileManager = "nautilus"
+-- The browser and file manager keys open the system's default app for links and
+-- folders, the same one a clicked link or folder opens, and fall back to the
+-- app hyprsimple installs when none is set.
+local launch_default = (os.getenv("HOME") or "") .. "/.local/bin/hyprsimple-launch-default.sh "
+M.fileManager = launch_default .. "inode/directory nautilus"
 -- The bar, and the command that opens one of its panels by name. The app
 -- launcher, the power menu and the sound menu are panels of the bar.
 M.bar = (os.getenv("HYPRSIMPLE_PATH") or (os.getenv("HOME") .. "/.local/share/hyprsimple")) .. "/default/quickshell"
 M.barPanel = "qs -p " .. M.bar .. " ipc call bar toggle "
 M.menu = M.barPanel .. "launcher"
 M.powermenu = M.barPanel .. "power"
-M.browser = "firefox --enable-features=UseOzonePlatform --ozone-platform=wayland"
+M.browser = launch_default .. "x-scheme-handler/https firefox"
 M.colorPicker = "hyprpicker"
 
 -- pcall so a syntax error in the user's file degrades to these defaults rather
