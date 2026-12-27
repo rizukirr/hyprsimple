@@ -10,6 +10,7 @@ PopupPanel {
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool powered: adapter?.enabled ?? false
     readonly property var devices: [...(adapter?.devices.values ?? [])]
+    readonly property bool pairingBusy: devices.some(d => d.pairing)
     readonly property var pairedNow: devices.filter(d => d.paired || d.bonded).sort((a, b) => b.connected - a.connected)
     readonly property var availableNow: devices.filter(d => !d.paired && !d.bonded && d.deviceName !== "")
     // The lists on screen. Replaced only when membership or order changes, so rows are not rebuilt on every property change.
@@ -29,10 +30,15 @@ PopupPanel {
             else device.connect()
         } else {
             pairing = device
+            // BlueZ only saves the pairing key while the adapter is pairable. Without it the
+            // device works until it disconnects and is unpaired after that.
+            adapter.pairable = true
             device.pair()
         }
     }
 
+    // Pairing ended, whether it worked or not, so stop accepting pairings.
+    onPairingBusyChanged: if (!pairingBusy && adapter) adapter.pairable = false
     onPairedNowChanged: sync()
     onAvailableNowChanged: sync()
     Component.onCompleted: sync()

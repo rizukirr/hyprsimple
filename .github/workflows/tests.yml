@@ -11,7 +11,7 @@ jobs:
     container: archlinux:base
     steps:
       - name: Install offscreen runtime in the disposable container
-        run: pacman -Syu --noconfirm quickshell jq
+        run: pacman -Syu --noconfirm quickshell jq python-dbus python-gobject
       - uses: actions/checkout@v7
       - name: plugin-loader-test
         run: bash test/plugin-loader-test.sh
@@ -23,6 +23,8 @@ jobs:
         run: bash test/lock-real-qs-test.sh
       - name: default-apps-panel-real-qs-test
         run: bash test/default-apps-panel-real-qs-test.sh
+      - name: bluetooth-panel-real-qs-test
+        run: bash test/bluetooth-panel-real-qs-test.sh
 
       - name: lock-script-test
         run: bash test/lock-script-test.sh
